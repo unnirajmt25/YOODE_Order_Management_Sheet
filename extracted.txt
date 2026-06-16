@@ -1,0 +1,65 @@
+Created At: 2026-06-12T09:34:23Z
+Completed At: 2026-06-12T09:34:23Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 372
+Total Bytes: 18998
+Showing lines 170 to 250
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+170:                   <p className="font-medium text-sm">{order.notes || 'No specific written requirements provided.'}</p>
+171:                 </div>
+172:               </div>
+173: 
+174:               {/* Assets & Files Group */}
+175:               <div className="bg-bg-main p-4 rounded-lg border border-border">
+176:                 <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">3. Uploaded Assets</h3>
+177:                 <div className="flex flex-col gap-5">
+178:                   {order.attachments && order.attachments.length > 0 && (
+179:                     <div>
+180:                       <p className="text-xs text-muted mb-2">Images & Files</p>
+181:                       <div className="grid grid-cols-4 xl:grid-cols-5 gap-3">
+182:                         {order.attachments.map((file, i) => (
+183:                           <div key={i} className="border border-border rounded-md overflow-hidden bg-white relative group shadow-sm hover:shadow transition-shadow">
+184:                              {file.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || file.url.startsWith('blob:') ? (
+185:                                <img src={file.url} alt={file.name} className="w-full h-24 object-cover" />
+186:                              ) : (
+187:                                <div className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+188:                                  {file.name}
+189:                                </div>
+190:                              )}
+191:                              <div className=
+<truncated 1492 bytes>
+         </div>
+218: 
+219:             </CardBody>
+220:           </Card>
+221: 
+222:           <Card className={cardStatusClass}>
+223:             <CardHeader title="Communication & Comments" icon={MessageSquare} />
+224:             <CardBody>
+225:               <div className="flex flex-col gap-4 mb-6 pr-2" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+226:                 {[...order.comments].reverse().map(c => (
+227:                   <div key={c.id} className="bg-bg-main border border-border rounded-lg p-4 flex items-start gap-4 w-full relative">
+228:                     <div 
+229:                       className="flex items-center justify-center text-white font-semibold text-sm rounded-full"
+230:                       style={{ 
+231:                         backgroundColor: getAvatarColor(c.author), 
+232:                         width: '40px', 
+233:                         height: '40px',
+234:                         flex: '0 0 40px',
+235:                         borderRadius: '50%'
+236:                       }}
+237:                     >
+238:                       {getInitials(c.author)}
+239:                     </div>
+240:                     
+241:                     <div className="flex flex-col flex-1 w-full">
+242:                       <div className="flex justify-between items-start mb-1 w-full">
+243:                         <div>
+244:                           <div className="flex items-center gap-2">
+245:                             <span className="font-bold text-sm text-text-main">{c.author}</span>
+246:                             {c.author !== 'System' && (
+247:                               <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold">
+248:                                 Internal
+249:                               </span>
+250:                             )}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

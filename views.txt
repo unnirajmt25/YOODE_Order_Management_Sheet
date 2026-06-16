@@ -1,0 +1,1708 @@
+Created At: 2026-06-12T07:40:16Z
+Completed At: 2026-06-12T07:40:16Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 364
+Total Bytes: 18580
+Showing lines 1 to 364
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: import React, { useState } from 'react';
+2: import { useParams, useNavigate } from 'react-router-dom';
+3: import { useAppContext } from '../context/AppContext';
+4: import { Card, CardBody, CardHeader } from '../components/ui/Card';
+5: import { Button } from '../components/ui/Button';
+6: import { Input } from '../components/ui/Input';
+7: import { FileUpload } from '../components/ui/FileUpload';
+8: import { ArrowLeft, MessageSquare, Image as ImageIcon, Send, CheckCircle, XCircle, Mic, Play, FileBox, MoreVertical } from 'lucide-react';
+9: 
+10: export const OrderDetails = () => {
+11:   const { id } = useParams();
+12:   const navigate = useNavigate();
+13:   const { orders, currentUser, addComment, uploadProof, updateOrderStatus } = useAppContext();
+14:   
+15:   const order = orders.find(o => o.id === id);
+16:   const [commentText, setCommentText] = useState('');
+17:   const [rejectReason, setRejectReason] = useState('');
+18:   const [showRejectInput, setShowRejectInput] = useState(false);
+19: 
+20:   const getInitials = (name) => {
+21:     const cleanName = name.split('(')[0].trim();
+22:     if (cleanName === 'System') return 'SY';
+23:     const words = cleanName.split(' ');
+24:     if (words.length >= 2) {
+25:       return (words[0][0] + words[1][0]).toUpperCase();
+26:     }
+27:     return cleanName.substring(0, 2).toUpperCase();
+28:   };
+29: 
+30:   const getAvatarColor = (name) => {
+31:     let hash = 0;
+32:     for (let i = 0; i < name.length; i++) {
+33:       hash = name.charCodeAt(i) + ((hash << 5) - hash);
+34:     }
+35:     const hue = Math.abs(hash) % 360;
+36:     retu
+<truncated 16728 bytes>
+oad} accept="image/jpeg,image/png" hint="Upload JPEG" />
+326:                       <FileUpload onFileSelect={handleFileUpload} accept="application/pdf" hint="Upload PDF" />
+327:                       <FileUpload onFileSelect={handleFileUpload} accept=".ai,.cdr,.eps" hint="Upload Corel/AI" />
+328:                     </div>
+329:                     {order.proofs.length > 0 && order.status === 'Pending Design' && (
+330:                       <Button className="w-full mt-2 bg-success text-white hover:bg-success-bg hover:text-success" onClick={() => { updateOrderStatus(id, 'Awaiting Approval'); addComment(id, 'Design proofs submitted for QA review.'); }}>
+331:                         <CheckCircle size={18} className="mr-2 inline" /> Done - Send to QA
+332:                       </Button>
+333:                     )}
+334:                   </div>
+335:                 )}
+336:               </div>
+337:             </CardBody>
+338:           </Card>
+339: 
+340:           {currentUser.role !== 'DESIGNER' && currentUser.role !== 'QA' && (
+341:             <Card className={cardStatusClass}>
+342:               <CardHeader title="Customer Details" />
+343:               <CardBody className="flex flex-col gap-2">
+344:                 <div>
+345:                   <p className="text-sm text-muted">Name</p>
+346:                   <p className="font-medium">{order.customerName}</p>
+347:                 </div>
+348:                 <div>
+349:                   <p className="text-sm text-muted">Contact</p>
+350:                   <p className="font-medium">{order.phone} | {order.email}</p>
+351:                 </div>
+352:                 <div>
+353:                   <p className="text-sm text-muted">Address</p>
+354:                   <p className="font-medium">{order.address}</p>
+355:                 </div>
+356:               </CardBody>
+357:             </Card>
+358:           )}
+359:         </div>
+360:       </div>
+361:     </div>
+362:   );
+363: };
+364: 
+The above content shows the entire, complete file contents of the requested file.
+
+
+==========
+
+Created At: 2026-06-12T09:34:23Z
+Completed At: 2026-06-12T09:34:23Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 372
+Total Bytes: 18998
+Showing lines 170 to 250
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+170:                   <p className="font-medium text-sm">{order.notes || 'No specific written requirements provided.'}</p>
+171:                 </div>
+172:               </div>
+173: 
+174:               {/* Assets & Files Group */}
+175:               <div className="bg-bg-main p-4 rounded-lg border border-border">
+176:                 <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">3. Uploaded Assets</h3>
+177:                 <div className="flex flex-col gap-5">
+178:                   {order.attachments && order.attachments.length > 0 && (
+179:                     <div>
+180:                       <p className="text-xs text-muted mb-2">Images & Files</p>
+181:                       <div className="grid grid-cols-4 xl:grid-cols-5 gap-3">
+182:                         {order.attachments.map((file, i) => (
+183:                           <div key={i} className="border border-border rounded-md overflow-hidden bg-white relative group shadow-sm hover:shadow transition-shadow">
+184:                              {file.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || file.url.startsWith('blob:') ? (
+185:                                <img src={file.url} alt={file.name} className="w-full h-24 object-cover" />
+186:                              ) : (
+187:                                <div className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+188:                                  {file.name}
+189:                                </div>
+190:                              )}
+191:                              <div className=
+<truncated 1492 bytes>
+         </div>
+218: 
+219:             </CardBody>
+220:           </Card>
+221: 
+222:           <Card className={cardStatusClass}>
+223:             <CardHeader title="Communication & Comments" icon={MessageSquare} />
+224:             <CardBody>
+225:               <div className="flex flex-col gap-4 mb-6 pr-2" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+226:                 {[...order.comments].reverse().map(c => (
+227:                   <div key={c.id} className="bg-bg-main border border-border rounded-lg p-4 flex items-start gap-4 w-full relative">
+228:                     <div 
+229:                       className="flex items-center justify-center text-white font-semibold text-sm rounded-full"
+230:                       style={{ 
+231:                         backgroundColor: getAvatarColor(c.author), 
+232:                         width: '40px', 
+233:                         height: '40px',
+234:                         flex: '0 0 40px',
+235:                         borderRadius: '50%'
+236:                       }}
+237:                     >
+238:                       {getInitials(c.author)}
+239:                     </div>
+240:                     
+241:                     <div className="flex flex-col flex-1 w-full">
+242:                       <div className="flex justify-between items-start mb-1 w-full">
+243:                         <div>
+244:                           <div className="flex items-center gap-2">
+245:                             <span className="font-bold text-sm text-text-main">{c.author}</span>
+246:                             {c.author !== 'System' && (
+247:                               <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold">
+248:                                 Internal
+249:                               </span>
+250:                             )}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-12T09:35:14Z
+Completed At: 2026-06-12T09:35:14Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 372
+Total Bytes: 18998
+Showing lines 300 to 372
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+300:                     </Button>
+301:                   </div>
+302:                 )}
+303: 
+304:                 {order.proofs.length > 0 && (
+305:                   <div className="flex flex-col border-b border-border">
+306:                     {order.proofs.find(p => p.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || p.url.startsWith('blob:')) ? (
+307:                        <img src={order.proofs.find(p => p.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || p.url.startsWith('blob:')).url} alt="Proof Preview" className="w-full h-auto object-contain" />
+308:                     ) : (
+309:                        <div className="w-full h-48 bg-bg-main flex items-center justify-center">
+310:                           <ImageIcon className="text-muted" size={48} />
+311:                        </div>
+312:                     )}
+313:                     <div className="flex flex-col gap-2 text-sm px-4 py-3 bg-white">
+314:                       <span className="text-muted text-xs">Files Available for Download:</span>
+315:                       <div className="flex flex-wrap gap-2">
+316:                         {order.proofs.map(proof => (
+317:                           <a key={proof.id} href={proof.url} download={proof.name || 'proof'} className="text-primary font-medium hover:underline flex items-center gap-1 bg-primary/10 px-3 py-1.5 rounded-md text-xs">
+318:                             ⬇ {proof.name || 'Download File'}
+319:                           </a>
+320:                         ))}
+321:                       </div>
+322:                     </div>
+323:                   </div>
+<truncated 763 bytes>
+application/pdf" hint="Upload PDF" />
+335:                       <FileUpload onFileSelect={handleFileUpload} accept=".ai,.cdr,.eps" hint="Upload Corel/AI" />
+336:                     </div>
+337:                     {order.proofs.length > 0 && ['Assigned to Designer', 'Revision Required'].includes(order.status) && (
+338:                       <Button className="w-full mt-2 bg-success text-white hover:bg-success-bg hover:text-success" onClick={() => { updateOrderStatus(id, 'QA Review'); addComment(id, 'Design completed and sent to QA for review.'); }}>
+339:                         <CheckCircle size={18} className="mr-2 inline" /> Done - Send to QA
+340:                       </Button>
+341:                     )}
+342:                   </div>
+343:                 )}
+344:               </div>
+345:             </CardBody>
+346:           </Card>
+347: 
+348:           {currentUser.role !== 'DESIGNER' && currentUser.role !== 'QA' && (
+349:             <Card className={cardStatusClass}>
+350:               <CardHeader title="Customer Details" />
+351:               <CardBody className="flex flex-col gap-2">
+352:                 <div>
+353:                   <p className="text-sm text-muted">Name</p>
+354:                   <p className="font-medium">{order.customerName}</p>
+355:                 </div>
+356:                 <div>
+357:                   <p className="text-sm text-muted">Contact</p>
+358:                   <p className="font-medium">{order.phone} | {order.email}</p>
+359:                 </div>
+360:                 <div>
+361:                   <p className="text-sm text-muted">Address</p>
+362:                   <p className="font-medium">{order.address}</p>
+363:                 </div>
+364:               </CardBody>
+365:             </Card>
+366:           )}
+367:         </div>
+368:       </div>
+369:     </div>
+370:   );
+371: };
+372: 
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-12T09:35:25Z
+Completed At: 2026-06-12T09:35:26Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 372
+Total Bytes: 18998
+Showing lines 240 to 280
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+240:                     
+241:                     <div className="flex flex-col flex-1 w-full">
+242:                       <div className="flex justify-between items-start mb-1 w-full">
+243:                         <div>
+244:                           <div className="flex items-center gap-2">
+245:                             <span className="font-bold text-sm text-text-main">{c.author}</span>
+246:                             {c.author !== 'System' && (
+247:                               <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold">
+248:                                 Internal
+249:                               </span>
+250:                             )}
+251:                           </div>
+252:                           <div className="text-xs text-muted">
+253:                             {new Date(c.timestamp).toLocaleString(undefined, {
+254:                               year: 'numeric',
+255:                               month: 'short',
+256:                               day: 'numeric',
+257:                               hour: 'numeric',
+258:                               minute: '2-digit'
+259:                             })}
+260:                           </div>
+261:                         </div>
+262:                         <button className="text-muted hover:text-text-main bg-transparent border-none p-1">
+263:                           <MoreVertical size={16} />
+264:                         </button>
+265:                       </div>
+266:                       
+267:                       <div className="text-sm text-text-main mt-1">
+268:                         {c.text}
+269:                       </div>
+270:                     </div>
+271:                   </div>
+272:                 ))}
+273:                 {order.comments.length === 0 && <p className="text-muted text-center text-sm">No comments yet.</p>}
+274:               </div>
+275:               <form onSubmit={handleAddComment} className="flex gap-2">
+276:                 <Input 
+277:                   className="flex-1 text-sm" 
+278:                   placeholder="Type a comment..." 
+279:                   value={commentText}
+280:                   onChange={(e) => setCommentText(e.target.value)}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-12T09:35:32Z
+Completed At: 2026-06-12T09:35:32Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 372
+Total Bytes: 18998
+Showing lines 320 to 345
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+320:                         ))}
+321:                       </div>
+322:                     </div>
+323:                   </div>
+324:                 )}
+325:                 {order.proofs.length === 0 && (
+326:                   <p className="text-sm text-muted text-center py-8">No proofs uploaded yet.</p>
+327:                 )}
+328:                 
+329:                 {currentUser.role === 'DESIGNER' && (
+330:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col gap-3">
+331:                     <p className="text-sm font-medium">Upload Completed Art & Files</p>
+332:                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+333:                       <FileUpload onFileSelect={handleFileUpload} accept="image/jpeg,image/png" hint="Upload JPEG" />
+334:                       <FileUpload onFileSelect={handleFileUpload} accept="application/pdf" hint="Upload PDF" />
+335:                       <FileUpload onFileSelect={handleFileUpload} accept=".ai,.cdr,.eps" hint="Upload Corel/AI" />
+336:                     </div>
+337:                     {order.proofs.length > 0 && ['Assigned to Designer', 'Revision Required'].includes(order.status) && (
+338:                       <Button className="w-full mt-2 bg-success text-white hover:bg-success-bg hover:text-success" onClick={() => { updateOrderStatus(id, 'QA Review'); addComment(id, 'Design completed and sent to QA for review.'); }}>
+339:                         <CheckCircle size={18} className="mr-2 inline" /> Done - Send to QA
+340:                       </Button>
+341:                     )}
+342:                   </div>
+343:                 )}
+344:               </div>
+345:             </CardBody>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-12T09:37:06Z
+Completed At: 2026-06-12T09:37:07Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 385
+Total Bytes: 20117
+Showing lines 1 to 60
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: import React, { useState } from 'react';
+2: import { useParams, useNavigate } from 'react-router-dom';
+3: import { useAppContext } from '../context/AppContext';
+4: import { Card, CardBody, CardHeader } from '../components/ui/Card';
+5: import { Button } from '../components/ui/Button';
+6: import { Input } from '../components/ui/Input';
+7: import { FileUpload } from '../components/ui/FileUpload';
+8: import { ArrowLeft, MessageSquare, Image as ImageIcon, Send, CheckCircle, XCircle, Mic, Play, FileBox, MoreVertical } from 'lucide-react';
+9: 
+10: export const OrderDetails = () => {
+11:   const { id } = useParams();
+12:   const navigate = useNavigate();
+13:   const { orders, currentUser, addComment, uploadProof, updateOrderStatus } = useAppContext();
+14:   
+15:   const order = orders.find(o => o.id === id);
+16:   const [commentText, setCommentText] = useState('');
+17:   const [rejectReason, setRejectReason] = useState('');
+18:   const [showRejectInput, setShowRejectInput] = useState(false);
+19: 
+20:   const getInitials = (name) => {
+21:     const cleanName = name.split('(')[0].trim();
+22:     if (cleanName === 'System') return 'SY';
+23:     const words = cleanName.split(' ');
+24:     if (words.length >= 2) {
+25:       return (words[0][0] + words[1][0]).toUpperCase();
+26:     }
+27:     return cleanName.substring(0, 2).toUpperCase();
+28:   };
+29: 
+30:   const getAvatarColor = (name) => {
+31:     let hash = 0;
+32:     for (let i = 0; i < name.length; i++) {
+33:       hash = name.charCodeAt(i) + ((hash << 5) - hash);
+34:     }
+35:     const hue = Math.abs(hash) % 360;
+36:     return `hsl(${hue}, 65%, 60%)`;
+37:   };
+38: 
+39:   if (!order) {
+40:     return <div>Order not found.</div>;
+41:   }
+42: 
+43:   const handleAddComment = (e) => {
+44:     e.preventDefault();
+45:     if (commentText.trim()) {
+46:       addComment(id, commentText);
+47:       setCommentText('');
+48:     }
+49:   };
+50: 
+51:   const handleReject = () => {
+52:     if (rejectReason.trim()) {
+53:       updateOrderStatus(id, 'Revision Required');
+54:       addComment(id, `Proof Rejected by QA. Reason: ${rejectReason}`);
+55:       setShowRejectInput(false);
+56:       setRejectReason('');
+57:     }
+58:   };
+59: 
+60:   const handleFileUpload = (file) => {
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-12T10:26:04Z
+Completed At: 2026-06-12T10:26:04Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 385
+Total Bytes: 20130
+Showing lines 320 to 370
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+320:                         ))}
+321:                       </div>
+322:                     </div>
+323:                   </div>
+324:                 )}
+325:                 {order.proofs.length === 0 && (
+326:                   <p className="text-sm text-muted text-center py-8">No proofs uploaded yet.</p>
+327:                 )}
+328:                 
+329:                 {currentUser.role?.toUpperCase() === 'DESIGNER' && !order.assignedTo && (
+330:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col items-center justify-center gap-3">
+331:                     <p className="text-sm text-muted text-center mb-2">This order is pending design assignment.</p>
+332:                     <Button variant="primary" className="w-full" onClick={() => acceptOrder(id)}>
+333:                       Accept Order
+334:                     </Button>
+335:                   </div>
+336:                 )}
+337:                 {currentUser.role?.toUpperCase() === 'DESIGNER' && order.assignedTo && order.assignedTo !== currentUser.id && (
+338:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col items-center justify-center gap-3">
+339:                      <p className="text-sm text-muted text-center">This order has been accepted by another designer.</p>
+340:                   </div>
+341:                 )}
+342:                 {currentUser.role?.toUpperCase() === 'DESIGNER' && order.assignedTo === currentUser.id && (
+343:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col gap-3">
+344:                     <p className="text-sm font-medium">Upload Completed Art & Files</p>
+345:                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+346:                       <FileUpload onFileSelect={handleFileUpload} accept="image/jpeg,image/png" hint="Upload JPEG" />
+347:                       <FileUpload onFileSelect={handleFileUpload} accept="application/pdf" hint="Upload PDF" />
+348:                       <FileUpload onFileSelect={handleFileUpload} accept=".ai,.cdr,.eps" hint="Upload Corel/AI" />
+349:                     </div>
+350:                     {order.proofs.length > 0 && ['Assigned to Designer', 'Revision Required'].includes(order.status) && (
+351:                       <Button className="w-full mt-2 bg-success text-white hover:bg-success-bg hover:text-success" onClick={() => { updateOrderStatus(id, 'QA Review'); addComment(id, 'Design completed and sent to QA for review.'); }}>
+352:                         <CheckCircle size={18} className="mr-2 inline" /> Done - Send to QA
+353:                       </Button>
+354:                     )}
+355:                   </div>
+356:                 )}
+357:               </div>
+358:             </CardBody>
+359:           </Card>
+360: 
+361:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && (
+362:             <Card className={cardStatusClass}>
+363:               <CardHeader title="Customer Details" />
+364:               <CardBody className="flex flex-col gap-2">
+365:                 <div>
+366:                   <p className="text-sm text-muted">Name</p>
+367:                   <p className="font-medium">{order.customerName}</p>
+368:                 </div>
+369:                 <div>
+370:                   <p className="text-sm text-muted">Contact</p>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T05:58:14Z
+Completed At: 2026-06-15T05:58:15Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 396
+Total Bytes: 20834
+Showing lines 200 to 250
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+200:                       <p className="text-xs text-muted mb-2">Voice Note</p>
+201:                       <div className="flex items-center gap-4 bg-white border border-border p-3 rounded-md w-max min-w-[250px] shadow-sm">
+202:                         <button className="p-2 bg-success-bg text-success rounded-full">
+203:                           <Mic size={20} />
+204:                         </button>
+205:                         <div className="flex-1 text-sm font-medium text-success">{order.voiceNote.name}</div>
+206:                         <button className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
+207:                           <Play size={16} fill="currentColor" />
+208:                         </button>
+209:                       </div>
+210:                     </div>
+211:                   )}
+212: 
+213:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+214:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+215:                   )}
+216:                 </div>
+217:               </div>
+218: 
+219:             </CardBody>
+220:           </Card>
+221: 
+222:           <Card className={cardStatusClass}>
+223:             <CardHeader title="Communication & Comments" icon={MessageSquare} />
+224:             <CardBody>
+225:               <div className="flex flex-col gap-4 mb-6 pr-2" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+226:                 {[...order.comments].reverse().map(c => (
+227:                   <div key={c.id} className="bg-bg-main border border-border rounded-lg p-4 flex items-start gap-4 w-full relative">
+228:                     <div 
+229:                       className="flex items-center justify-center text-white font-semibold text-sm rounded-full"
+230:                       style={{ 
+231:                         backgroundColor: getAvatarColor(c.author), 
+232:                         width: '40px', 
+233:                         height: '40px',
+234:                         flex: '0 0 40px',
+235:                         borderRadius: '50%'
+236:                       }}
+237:                     >
+238:                       {getInitials(c.author)}
+239:                     </div>
+240:                     
+241:                     <div className="flex flex-col flex-1 w-full">
+242:                       <div className="flex justify-between items-start mb-1 w-full">
+243:                         <div>
+244:                           <div className="flex items-center gap-2">
+245:                             <span className="font-bold text-sm text-text-main">{c.author}</span>
+246:                             {c.author !== 'System' && (
+247:                               <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold">
+248:                                 Internal
+249:                               </span>
+250:                             )}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T05:58:21Z
+Completed At: 2026-06-15T05:58:21Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 396
+Total Bytes: 20834
+Showing lines 100 to 160
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+100:                     className="w-64"
+101:                   />
+102:                   <Button onClick={handleReject} className="bg-danger text-white hover:bg-danger-bg hover:text-danger">
+103:                     Confirm Reject
+104:                   </Button>
+105:                   <Button variant="ghost" onClick={() => setShowRejectInput(false)}>Cancel</Button>
+106:                 </div>
+107:               ) : (
+108:                 <>
+109:                   <Button onClick={() => { 
+110:                     updateOrderStatus(id, 'Approved'); 
+111:                     addComment(id, `Proof Approved by QA! Sent to CSR.`); 
+112:                   }} className="bg-success text-white hover:bg-success-bg hover:text-success">
+113:                     <CheckCircle size={18} /> Approve
+114:                   </Button>
+115:                   <Button 
+116:                     className="hover:opacity-90 transition-opacity"
+117:                     style={{ backgroundColor: 'var(--danger)', color: 'white', border: 'none' }}
+118:                     onClick={() => setShowRejectInput(true)}
+119:                   >
+120:                     <XCircle size={18} /> Request Revision
+121:                   </Button>
+122:                 </>
+123:               )}
+124:             </div>
+125:           )}
+126:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && order.status === 'Approved' && (
+127:             <Button onClick={() => { 
+128:               updateOrderStatus(id, 'Proof Sent to Customer'); 
+129:               addCommen
+<truncated 630 bytes>
+con={FileBox} />
+141:             <CardBody className="flex flex-col gap-6">
+142:               
+143:               {/* Product Info Group */}
+144:               <div className="bg-bg-main p-5 rounded-lg border border-border">
+145:                 <h3 className="text-sm font-bold text-primary mb-4 border-b border-border pb-2">1. Product Specifications</h3>
+146:                 <div className="grid grid-cols-3 gap-4">
+147:                   <div className="bg-white border border-border rounded-md p-3 shadow-sm flex flex-col justify-center">
+148:                     <p className="text-xs text-muted mb-1">Category & Product</p>
+149:                     <p className="font-medium text-sm">{order.category ? `[${order.category}] ` : ''}{order.productName} <br/><span className="text-muted text-xs">({order.productCode})</span></p>
+150:                   </div>
+151:                   <div className="bg-white border border-border rounded-md p-3 shadow-sm flex flex-col justify-center">
+152:                     <p className="text-xs text-muted mb-1">Variations</p>
+153:                     <p className="font-medium text-sm">
+154:                       {order.sizes ? order.sizes.map(s => `${s.size} (${s.quantity})`).join(', ') : `Size: ${order.size}`} 
+155:                       <br/><span className="text-muted text-xs">Color: {order.color}{order.sleeve ? ` | Sleeve: ${order.sleeve}` : ''}</span>
+156:                     </p>
+157:                   </div>
+158:                   <div className="bg-white border border-border rounded-md p-3 shadow-sm flex flex-col justify-center">
+159:                     <p className="text-xs text-muted mb-1">Total Quantity</p>
+160:                     <p className="font-medium text-sm text-primary text-lg">{order.sizes ? order.sizes.reduce((acc, curr) => acc + (curr.quantity || 0), 0) : order.quantity} Items</p>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T05:58:28Z
+Completed At: 2026-06-15T05:58:28Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 396
+Total Bytes: 20834
+Showing lines 160 to 200
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+160:                     <p className="font-medium text-sm text-primary text-lg">{order.sizes ? order.sizes.reduce((acc, curr) => acc + (curr.quantity || 0), 0) : order.quantity} Items</p>
+161:                   </div>
+162:                 </div>
+163:               </div>
+164: 
+165:               {/* Customer Requirements Group */}
+166:               <div className="bg-bg-main p-5 rounded-lg border border-border">
+167:                 <h3 className="text-sm font-bold text-primary mb-4 border-b border-border pb-2">2. Customer Requirements</h3>
+168:                 <div className="bg-white border border-border rounded-md p-3 shadow-sm min-h-[60px]">
+169:                   <p className="text-xs text-muted mb-2">Written Notes</p>
+170:                   <p className="font-medium text-sm">{order.notes || 'No specific written requirements provided.'}</p>
+171:                 </div>
+172:               </div>
+173: 
+174:               {/* Assets & Files Group */}
+175:               <div className="bg-bg-main p-4 rounded-lg border border-border">
+176:                 <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">3. Uploaded Assets</h3>
+177:                 <div className="flex flex-col gap-5">
+178:                   {order.attachments && order.attachments.length > 0 && (
+179:                     <div>
+180:                       <p className="text-xs text-muted mb-2">Images & Files</p>
+181:                       <div className="grid grid-cols-4 xl:grid-cols-5 gap-3">
+182:                         {order.attachments.map((file, i) => (
+183:                           <div key={i} className="border border-border rounded-md overflow-hidden bg-white relative group shadow-sm hover:shadow transition-shadow">
+184:                              {file.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || file.url.startsWith('blob:') ? (
+185:                                <img src={file.url} alt={file.name} className="w-full h-24 object-cover" />
+186:                              ) : (
+187:                                <div className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+188:                                  {file.name}
+189:                                </div>
+190:                              )}
+191:                              <div className="p-2 text-xs truncate bg-bg-card border-t border-border" title={file.name}>{file.name}</div>
+192:                           </div>
+193:                         ))}
+194:                       </div>
+195:                     </div>
+196:                   )}
+197:                   
+198:                   {order.voiceNote && (
+199:                     <div>
+200:                       <p className="text-xs text-muted mb-2">Voice Note</p>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:10:49Z
+Completed At: 2026-06-15T06:10:50Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 434
+Total Bytes: 22593
+Showing lines 120 to 160
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+120:                     <XCircle size={18} /> Request Revision
+121:                   </Button>
+122:                 </>
+123:               )}
+124:             </div>
+125:           )}
+126:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && order.status === 'Approved' && (
+127:             <Button onClick={() => { 
+128:               updateOrderStatus(id, 'Proof Sent to Customer'); 
+129:               addComment(id, `Proof document sent to customer for review.`); 
+130:             }} className="bg-primary text-white hover:bg-primary-hover">
+131:               <Send size={18} /> Send Proof to Customer
+132:             </Button>
+133:           )}
+134:         </div>
+135:       </div>
+136: 
+137:       <div className={`grid ${currentUser.role === 'QA' ? 'grid-cols-2' : 'grid-cols-3'} gap-4 lg:gap-6`}>
+138:         <div className={`${currentUser.role === 'QA' ? 'col-span-1' : 'col-span-2'} flex flex-col gap-4`}>
+139:           <Card className={cardStatusClass}>
+140:             <CardHeader title="Designer's Bin: Order Requirements" icon={FileBox} />
+141:             <CardBody className="flex flex-col gap-6">
+142:               
+143:               {/* Product Info Group */}
+144:               <div>
+145:                 <h3 className="text-sm font-bold text-primary mb-4 border-b border-border pb-2">1. Product Specifications</h3>
+146:                 <div className="bg-bg-main p-5 rounded-lg border border-border grid grid-cols-2 md:grid-cols-4 gap-4">
+147:                   
+148:                   {/* Category Box */}
+149:                   <div className="flex flex-col gap-1.5">
+150:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Category</label>
+151:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm">
+152:                       {order.category || 'N/A'}
+153:                     </div>
+154:                   </div>
+155: 
+156:                   {/* Product Name Box */}
+157:                   <div className="flex flex-col gap-1.5 md:col-span-2">
+158:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Product Name</label>
+159:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm">
+160:                       {order.productName || 'N/A'}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:10:58Z
+Completed At: 2026-06-15T06:10:58Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 434
+Total Bytes: 22593
+Showing lines 210 to 300
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+210:               </div>
+211: 
+212:               {/* Assets & Files Group */}
+213:               <div className="bg-bg-main p-4 rounded-lg border border-border">
+214:                 <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">3. Uploaded Assets</h3>
+215:                 <div className="flex flex-col gap-5">
+216:                   {order.attachments && order.attachments.length > 0 && (
+217:                     <div>
+218:                       <p className="text-xs text-muted mb-2">Images & Files</p>
+219:                       <div className="grid grid-cols-4 xl:grid-cols-5 gap-3">
+220:                         {order.attachments.map((file, i) => (
+221:                           <div key={i} className="border border-border rounded-md overflow-hidden bg-white relative group shadow-sm hover:shadow transition-shadow">
+222:                              {file.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || file.url.startsWith('blob:') ? (
+223:                                <img src={file.url} alt={file.name} className="w-full h-24 object-cover" />
+224:                              ) : (
+225:                                <div className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+226:                                  {file.name}
+227:                                </div>
+228:                              )}
+229:                              <div className="p-2 text-xs truncate bg-bg-card border-t border-border" title={file.name}>{file.name}</div>
+230:                           </div>
+231:                 
+<truncated 2013 bytes>
+e font-semibold text-sm rounded-full"
+268:                       style={{ 
+269:                         backgroundColor: getAvatarColor(c.author), 
+270:                         width: '40px', 
+271:                         height: '40px',
+272:                         flex: '0 0 40px',
+273:                         borderRadius: '50%'
+274:                       }}
+275:                     >
+276:                       {getInitials(c.author)}
+277:                     </div>
+278:                     
+279:                     <div className="flex flex-col flex-1 w-full">
+280:                       <div className="flex justify-between items-start mb-1 w-full">
+281:                         <div>
+282:                           <div className="flex items-center gap-2">
+283:                             <span className="font-bold text-sm text-text-main">{c.author}</span>
+284:                             {c.author !== 'System' && (
+285:                               <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-semibold">
+286:                                 Internal
+287:                               </span>
+288:                             )}
+289:                           </div>
+290:                           <div className="text-xs text-muted">
+291:                             {new Date(c.timestamp).toLocaleString(undefined, {
+292:                               year: 'numeric',
+293:                               month: 'short',
+294:                               day: 'numeric',
+295:                               hour: 'numeric',
+296:                               minute: '2-digit'
+297:                             })}
+298:                           </div>
+299:                         </div>
+300:                         <button className="text-muted hover:text-text-main bg-transparent border-none p-1">
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:11:06Z
+Completed At: 2026-06-15T06:11:06Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 434
+Total Bytes: 22593
+Showing lines 300 to 370
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+300:                         <button className="text-muted hover:text-text-main bg-transparent border-none p-1">
+301:                           <MoreVertical size={16} />
+302:                         </button>
+303:                       </div>
+304:                       
+305:                       <div className="text-sm text-text-main mt-1">
+306:                         {c.text}
+307:                       </div>
+308:                     </div>
+309:                   </div>
+310:                 ))}
+311:                 {order.comments.length === 0 && <p className="text-muted text-center text-sm">No comments yet.</p>}
+312:               </div>
+313:               <form onSubmit={handleAddComment} className="flex gap-2">
+314:                 <Input 
+315:                   className="flex-1 text-sm" 
+316:                   placeholder="Type a comment..." 
+317:                   value={commentText}
+318:                   onChange={(e) => setCommentText(e.target.value)}
+319:                 />
+320:                 <Button type="submit" size="sm"><Send size={16} /></Button>
+321:               </form>
+322:             </CardBody>
+323:           </Card>
+324:         </div>
+325: 
+326:         <div className="col-span-1 flex flex-col gap-4">
+327:           <Card className={currentUser.role === 'QA' ? `h-full shadow-lg ${cardStatusClass}` : cardStatusClass}>
+328:             <CardHeader title={currentUser.role === 'QA' ? "QA Review: Design Proofs" : "Design Proofs"} icon={ImageIcon} />
+329:             <CardBody className="p-0 flex flex-col">
+330:               <div className="flex 
+<truncated 984 bytes>
+ p.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || p.url.startsWith('blob:')).url} alt="Proof Preview" className="w-full h-auto object-contain" />
+346:                     ) : (
+347:                        <div className="w-full h-48 bg-bg-main flex items-center justify-center">
+348:                           <ImageIcon className="text-muted" size={48} />
+349:                        </div>
+350:                     )}
+351:                     <div className="flex flex-col gap-2 text-sm px-4 py-3 bg-white">
+352:                       <span className="text-muted text-xs">Files Available for Download:</span>
+353:                       <div className="flex flex-wrap gap-2">
+354:                         {order.proofs.map(proof => (
+355:                           <a key={proof.id} href={proof.url} download={proof.name || 'proof'} className="text-primary font-medium hover:underline flex items-center gap-1 bg-primary/10 px-3 py-1.5 rounded-md text-xs">
+356:                             ⬇ {proof.name || 'Download File'}
+357:                           </a>
+358:                         ))}
+359:                       </div>
+360:                     </div>
+361:                   </div>
+362:                 )}
+363:                 {order.proofs.length === 0 && (
+364:                   <p className="text-sm text-muted text-center py-8">No proofs uploaded yet.</p>
+365:                 )}
+366:                 
+367:                 {currentUser.role?.toUpperCase() === 'DESIGNER' && !order.assignedTo && (
+368:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col items-center justify-center gap-3">
+369:                     <p className="text-sm text-muted text-center mb-2">This order is pending design assignment.</p>
+370:                     <Button variant="primary" className="w-full" onClick={() => acceptOrder(id)}>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:11:16Z
+Completed At: 2026-06-15T06:11:16Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 434
+Total Bytes: 22593
+Showing lines 370 to 434
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+370:                     <Button variant="primary" className="w-full" onClick={() => acceptOrder(id)}>
+371:                       Accept Order
+372:                     </Button>
+373:                   </div>
+374:                 )}
+375:                 {currentUser.role?.toUpperCase() === 'DESIGNER' && order.assignedTo && order.assignedTo !== currentUser.id && (
+376:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col items-center justify-center gap-3">
+377:                      <p className="text-sm text-muted text-center">This order has been accepted by another designer.</p>
+378:                   </div>
+379:                 )}
+380:                 {currentUser.role?.toUpperCase() === 'DESIGNER' && order.assignedTo === currentUser.id && (
+381:                   <div className="border-t border-border p-4 bg-bg-main/50 flex flex-col gap-3">
+382:                     {order.status === 'On Hold' ? (
+383:                       <div className="flex flex-col items-center justify-center gap-3 py-4">
+384:                          <p className="text-sm text-red-500 font-bold">This job is currently On Hold.</p>
+385:                          <Button className="w-full bg-primary text-white hover:bg-primary-hover" onClick={() => { updateOrderStatus(id, 'Assigned to Designer'); addComment(id, 'Job resumed from hold.'); }}>
+386:                            Resume Job
+387:                          </Button>
+388:                       </div>
+389:                     ) : (
+390:                       <>
+391:                         <p className="text-sm 
+<truncated 458 bytes>
+pt=".ai,.cdr,.eps" hint="Upload Corel/AI" />
+396:                         </div>
+397:                         {order.proofs.length > 0 && ['Assigned to Designer', 'Revision Required'].includes(order.status) && (
+398:                           <Button className="w-full mt-2 bg-success text-white hover:bg-success-bg hover:text-success" onClick={() => { updateOrderStatus(id, 'QA Review'); addComment(id, 'Design completed and sent to QA for review.'); }}>
+399:                             <CheckCircle size={18} className="mr-2 inline" /> Done - Send to QA
+400:                           </Button>
+401:                         )}
+402:                       </>
+403:                     )}
+404:                   </div>
+405:                 )}
+406:               </div>
+407:             </CardBody>
+408:           </Card>
+409: 
+410:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && (
+411:             <Card className={cardStatusClass}>
+412:               <CardHeader title="Customer Details" />
+413:               <CardBody className="flex flex-col gap-2">
+414:                 <div>
+415:                   <p className="text-sm text-muted">Name</p>
+416:                   <p className="font-medium">{order.customerName}</p>
+417:                 </div>
+418:                 <div>
+419:                   <p className="text-sm text-muted">Contact</p>
+420:                   <p className="font-medium">{order.phone} | {order.email}</p>
+421:                 </div>
+422:                 <div>
+423:                   <p className="text-sm text-muted">Address</p>
+424:                   <p className="font-medium">{order.address}</p>
+425:                 </div>
+426:               </CardBody>
+427:             </Card>
+428:           )}
+429:         </div>
+430:       </div>
+431:     </div>
+432:   );
+433: };
+434: 
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:11:28Z
+Completed At: 2026-06-15T06:11:28Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 434
+Total Bytes: 22593
+Showing lines 120 to 140
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+120:                     <XCircle size={18} /> Request Revision
+121:                   </Button>
+122:                 </>
+123:               )}
+124:             </div>
+125:           )}
+126:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && order.status === 'Approved' && (
+127:             <Button onClick={() => { 
+128:               updateOrderStatus(id, 'Proof Sent to Customer'); 
+129:               addComment(id, `Proof document sent to customer for review.`); 
+130:             }} className="bg-primary text-white hover:bg-primary-hover">
+131:               <Send size={18} /> Send Proof to Customer
+132:             </Button>
+133:           )}
+134:         </div>
+135:       </div>
+136: 
+137:       <div className={`grid ${currentUser.role === 'QA' ? 'grid-cols-2' : 'grid-cols-3'} gap-4 lg:gap-6`}>
+138:         <div className={`${currentUser.role === 'QA' ? 'col-span-1' : 'col-span-2'} flex flex-col gap-4`}>
+139:           <Card className={cardStatusClass}>
+140:             <CardHeader title="Designer's Bin: Order Requirements" icon={FileBox} />
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:11:41Z
+Completed At: 2026-06-15T06:11:41Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 434
+Total Bytes: 22593
+Showing lines 250 to 280
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+250: 
+251:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+252:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+253:                   )}
+254:                 </div>
+255:               </div>
+256: 
+257:             </CardBody>
+258:           </Card>
+259: 
+260:           <Card className={cardStatusClass}>
+261:             <CardHeader title="Communication & Comments" icon={MessageSquare} />
+262:             <CardBody>
+263:               <div className="flex flex-col gap-4 mb-6 pr-2" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+264:                 {[...order.comments].reverse().map(c => (
+265:                   <div key={c.id} className="bg-bg-main border border-border rounded-lg p-4 flex items-start gap-4 w-full relative">
+266:                     <div 
+267:                       className="flex items-center justify-center text-white font-semibold text-sm rounded-full"
+268:                       style={{ 
+269:                         backgroundColor: getAvatarColor(c.author), 
+270:                         width: '40px', 
+271:                         height: '40px',
+272:                         flex: '0 0 40px',
+273:                         borderRadius: '50%'
+274:                       }}
+275:                     >
+276:                       {getInitials(c.author)}
+277:                     </div>
+278:                     
+279:                     <div className="flex flex-col flex-1 w-full">
+280:                       <div className="flex justify-between items-start mb-1 w-full">
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:15:23Z
+Completed At: 2026-06-15T06:15:23Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 350 to 430
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+350: 
+351:                   {/* Variations Box */}
+352:                   <div className="flex flex-col gap-1.5 md:col-span-2">
+353:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Sizes & Quantities</label>
+354:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm whitespace-pre-wrap">
+355:                       {order.sizes ? order.sizes.map(s => `${s.size} (Qty: ${s.quantity})`).join(', ') : `Size: ${order.size}`}
+356:                     </div>
+357:                   </div>
+358: 
+359:                   {/* Color & Sleeve Box */}
+360:                   <div className="flex flex-col gap-1.5">
+361:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Color & Sleeve</label>
+362:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm">
+363:                       {order.color}{order.sleeve ? ` | ${order.sleeve}` : ''}
+364:                     </div>
+365:                   </div>
+366: 
+367:                   {/* Total Quantity Box */}
+368:                   <div className="flex flex-col gap-1.5">
+369:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Total Quantity</label>
+370:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm font-bold text-primary min-h-[42px] flex items-center shadow-sm">
+371:                       {order.sizes ? order.sizes.reduce((acc,
+<truncated 1894 bytes>
+.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || file.url.startsWith('blob:') ? (
+402:                                <img src={file.url} alt={file.name} className="w-full h-24 object-cover" />
+403:                              ) : (
+404:                                <div className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+405:                                  {file.name}
+406:                                </div>
+407:                              )}
+408:                              <div className="p-2 text-xs truncate bg-bg-card border-t border-border" title={file.name}>{file.name}</div>
+409:                           </div>
+410:                         ))}
+411:                       </div>
+412:                     </div>
+413:                   )}
+414:                   
+415:                   {order.voiceNote && (
+416:                     <div>
+417:                       <p className="text-xs text-muted mb-2">Voice Note</p>
+418:                       <div className="flex items-center gap-4 bg-white border border-border p-3 rounded-md w-max min-w-[250px] shadow-sm">
+419:                         <button className="p-2 bg-success-bg text-success rounded-full">
+420:                           <Mic size={20} />
+421:                         </button>
+422:                         <div className="flex-1 text-sm font-medium text-success">{order.voiceNote.name}</div>
+423:                         <button className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
+424:                           <Play size={16} fill="currentColor" />
+425:                         </button>
+426:                       </div>
+427:                     </div>
+428:                   )}
+429: 
+430:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:15:33Z
+Completed At: 2026-06-15T06:15:33Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 430 to 439
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+430:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+431:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+432:                   )}
+433:                 </div>
+434:               </div>
+435: 
+436:             </CardBody>
+437:           </Card>
+438: 
+439:           
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:15:40Z
+Completed At: 2026-06-15T06:15:41Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 260 to 310
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+260:             <h1 className="text-2xl font-bold">Order {order.id}</h1>
+261:             <p className="text-muted">{order.productName} for {order.customerName}</p>
+262:           </div>
+263:         </div>
+264:         <div className="flex items-center gap-4">
+265:           <span className={`badge ${
+266:             (order.status === 'Approved' || order.status === 'Proof Sent to Customer') ? 'badge-success' : 
+267:             (order.status === 'Assigned to Designer' || order.status === 'Revision Required') ? 'badge-pending' : 'badge-primary'
+268:           } text-sm px-3 py-1`}>
+269:             {order.status}
+270:           </span>
+271:           {currentUser.role?.toUpperCase() === 'QA' && order.status === 'QA Review' && (
+272:             <div className="flex gap-2 items-center">
+273:               {showRejectInput ? (
+274:                 <div className="flex items-center gap-2">
+275:                   <Input 
+276:                     placeholder="Reason for rejection..." 
+277:                     value={rejectReason}
+278:                     onChange={(e) => setRejectReason(e.target.value)}
+279:                     className="w-64"
+280:                   />
+281:                   <Button onClick={handleReject} className="bg-danger text-white hover:bg-danger-bg hover:text-danger">
+282:                     Confirm Reject
+283:                   </Button>
+284:                   <Button variant="ghost" onClick={() => setShowRejectInput(false)}>Cancel</Button>
+285:                 </div>
+286:               ) : (
+287:                 <>
+288:                   <Button onClick={() => { 
+289:                     updateOrderStatus(id, 'Approved'); 
+290:                     addComment(id, `Proof Approved by QA! Sent to CSR.`); 
+291:                   }} className="bg-success text-white hover:bg-success-bg hover:text-success">
+292:                     <CheckCircle size={18} /> Approve
+293:                   </Button>
+294:                   <Button 
+295:                     className="hover:opacity-90 transition-opacity"
+296:                     style={{ backgroundColor: 'var(--danger)', color: 'white', border: 'none' }}
+297:                     onClick={() => setShowRejectInput(true)}
+298:                   >
+299:                     <XCircle size={18} /> Request Revision
+300:                   </Button>
+301:                 </>
+302:               )}
+303:             </div>
+304:           )}
+305:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && order.status === 'Approved' && (
+306:             <Button onClick={() => { 
+307:               updateOrderStatus(id, 'Proof Sent to Customer'); 
+308:               addComment(id, `Proof document sent to customer for review.`); 
+309:             }} className="bg-primary text-white hover:bg-primary-hover">
+310:               <Send size={18} /> Send Proof to Customer
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:15:50Z
+Completed At: 2026-06-15T06:15:50Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 310 to 360
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+310:               <Send size={18} /> Send Proof to Customer
+311:             </Button>
+312:           )}
+313:         </div>
+314:       </div>
+315: 
+316:       <div className={`grid ${currentUser.role === 'QA' ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3'} gap-4 lg:gap-6`}>
+317:         <div className="col-span-1 flex flex-col gap-4">
+318:           <Card className={cardStatusClass}>
+319:             <CardHeader title="Designer's Bin: Order Requirements" icon={FileBox} />
+320:             <CardBody className="flex flex-col gap-6">
+321:               
+322:               {/* Product Info Group */}
+323:               <div>
+324:                 <h3 className="text-sm font-bold text-primary mb-4 border-b border-border pb-2">1. Product Specifications</h3>
+325:                 <div className="bg-bg-main p-5 rounded-lg border border-border grid grid-cols-2 md:grid-cols-4 gap-4">
+326:                   
+327:                   {/* Category Box */}
+328:                   <div className="flex flex-col gap-1.5">
+329:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Category</label>
+330:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm">
+331:                       {order.category || 'N/A'}
+332:                     </div>
+333:                   </div>
+334: 
+335:                   {/* Product Name Box */}
+336:                   <div className="flex flex-col gap-1.5 md:col-span-2">
+337:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Product Name</label>
+338:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm">
+339:                       {order.productName || 'N/A'}
+340:                     </div>
+341:                   </div>
+342: 
+343:                   {/* Product Code Box */}
+344:                   <div className="flex flex-col gap-1.5">
+345:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Product Code</label>
+346:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm">
+347:                       {order.productCode || 'N/A'}
+348:                     </div>
+349:                   </div>
+350: 
+351:                   {/* Variations Box */}
+352:                   <div className="flex flex-col gap-1.5 md:col-span-2">
+353:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Sizes & Quantities</label>
+354:                     <div className="bg-white border border-gray-300 p-2.5 rounded text-sm min-h-[42px] flex items-center shadow-sm whitespace-pre-wrap">
+355:                       {order.sizes ? order.sizes.map(s => `${s.size} (Qty: ${s.quantity})`).join(', ') : `Size: ${order.size}`}
+356:                     </div>
+357:                   </div>
+358: 
+359:                   {/* Color & Sleeve Box */}
+360:                   <div className="flex flex-col gap-1.5">
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:15:58Z
+Completed At: 2026-06-15T06:15:58Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 380 to 439
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+380:                 <h3 className="text-sm font-bold text-primary mb-4 border-b border-border pb-2">2. Customer Requirements</h3>
+381:                 <div className="bg-bg-main p-5 rounded-lg border border-border">
+382:                   <div className="flex flex-col gap-1.5">
+383:                     <label className="text-xs font-bold text-muted uppercase tracking-wider">Written Notes</label>
+384:                     <div className="bg-white border border-gray-300 p-3.5 rounded text-sm min-h-[80px] shadow-sm whitespace-pre-wrap">
+385:                       {order.notes || 'No specific written requirements provided.'}
+386:                     </div>
+387:                   </div>
+388:                 </div>
+389:               </div>
+390: 
+391:               {/* Assets & Files Group */}
+392:               <div className="bg-bg-main p-4 rounded-lg border border-border">
+393:                 <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">3. Uploaded Assets</h3>
+394:                 <div className="flex flex-col gap-5">
+395:                   {order.attachments && order.attachments.length > 0 && (
+396:                     <div>
+397:                       <p className="text-xs text-muted mb-2">Images & Files</p>
+398:                       <div className="grid grid-cols-4 xl:grid-cols-5 gap-3">
+399:                         {order.attachments.map((file, i) => (
+400:                           <div key={i} className="border border-border rounded-md overflow-hidden bg-white relative group shadow-sm hover:shadow transition-shadow">
+401:           
+<truncated 293 bytes>
+v className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+405:                                  {file.name}
+406:                                </div>
+407:                              )}
+408:                              <div className="p-2 text-xs truncate bg-bg-card border-t border-border" title={file.name}>{file.name}</div>
+409:                           </div>
+410:                         ))}
+411:                       </div>
+412:                     </div>
+413:                   )}
+414:                   
+415:                   {order.voiceNote && (
+416:                     <div>
+417:                       <p className="text-xs text-muted mb-2">Voice Note</p>
+418:                       <div className="flex items-center gap-4 bg-white border border-border p-3 rounded-md w-max min-w-[250px] shadow-sm">
+419:                         <button className="p-2 bg-success-bg text-success rounded-full">
+420:                           <Mic size={20} />
+421:                         </button>
+422:                         <div className="flex-1 text-sm font-medium text-success">{order.voiceNote.name}</div>
+423:                         <button className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
+424:                           <Play size={16} fill="currentColor" />
+425:                         </button>
+426:                       </div>
+427:                     </div>
+428:                   )}
+429: 
+430:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+431:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+432:                   )}
+433:                 </div>
+434:               </div>
+435: 
+436:             </CardBody>
+437:           </Card>
+438: 
+439:           
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:18:43Z
+Completed At: 2026-06-15T06:18:44Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 459
+Total Bytes: 23525
+Showing lines 1 to 20
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: 
+2:         </div>
+3: 
+4:         <div className="col-span-1 flex flex-col gap-4">
+5:           <Card className={cardStatusClass}>
+6:             <CardHeader title="Communication & Comments" icon={MessageSquare} />
+7:             <CardBody>
+8:               <div className="flex flex-col gap-4 mb-6 pr-2" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+9:                 {[...order.comments].reverse().map(c => (
+10:                   <div key={c.id} className="bg-bg-main border border-border rounded-lg p-4 flex items-start gap-4 w-full relative">
+11:                     <div 
+12:                       className="flex items-center justify-center text-white font-semibold text-sm rounded-full"
+13:                       style={{ 
+14:                         backgroundColor: getAvatarColor(c.author), 
+15:                         width: '40px', 
+16:                         height: '40px',
+17:                         flex: '0 0 40px',
+18:                         borderRadius: '50%'
+19:                       }}
+20:                     >
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:19:25Z
+Completed At: 2026-06-15T06:19:25Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 459
+Total Bytes: 23525
+Showing lines 80 to 150
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+80:                       onClick={() => window.open(`/orders/${order.id}/proof`, '_blank')}
+81:                     >
+82:                       <ImageIcon size={18} /> View Customer Proof Document
+83:                     </Button>
+84:                   </div>
+85:                 )}
+86: 
+87:                 {order.proofs.length > 0 && (
+88:                   <div className="flex flex-col border-b border-border">
+89:                     {order.proofs.find(p => p.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || p.url.startsWith('blob:')) ? (
+90:                        <img src={order.proofs.find(p => p.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || p.url.startsWith('blob:')).url} alt="Proof Preview" className="w-full h-auto object-contain" />
+91:                     ) : (
+92:                        <div className="w-full h-48 bg-bg-main flex items-center justify-center">
+93:                           <ImageIcon className="text-muted" size={48} />
+94:                        </div>
+95:                     )}
+96:                     <div className="flex flex-col gap-2 text-sm px-4 py-3 bg-white">
+97:                       <span className="text-muted text-xs">Files Available for Download:</span>
+98:                       <div className="flex flex-wrap gap-2">
+99:                         {order.proofs.map(proof => (
+100:                           <a key={proof.id} href={proof.url} download={proof.name || 'proof'} className="text-primary font-medium hover:underline flex items-center gap-1 bg-primary/10 px-3 py-1.5 rounded-md text-xs">
+101:                             ⬇ {proof.name || '
+<truncated 1688 bytes>
+ Hold' ? (
+128:                       <div className="flex flex-col items-center justify-center gap-3 py-4">
+129:                          <p className="text-sm text-red-500 font-bold">This job is currently On Hold.</p>
+130:                          <Button className="w-full bg-primary text-white hover:bg-primary-hover" onClick={() => { updateOrderStatus(id, 'Assigned to Designer'); addComment(id, 'Job resumed from hold.'); }}>
+131:                            Resume Job
+132:                          </Button>
+133:                       </div>
+134:                     ) : (
+135:                       <>
+136:                         <p className="text-sm font-medium">Upload Completed Art & Files</p>
+137:                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+138:                           <FileUpload onFileSelect={handleFileUpload} accept="image/jpeg,image/png" hint="Upload JPEG" />
+139:                           <FileUpload onFileSelect={handleFileUpload} accept="application/pdf" hint="Upload PDF" />
+140:                           <FileUpload onFileSelect={handleFileUpload} accept=".ai,.cdr,.eps" hint="Upload Corel/AI" />
+141:                         </div>
+142:                         {order.proofs.length > 0 && ['Assigned to Designer', 'Revision Required'].includes(order.status) && (
+143:                           <Button className="w-full mt-2 bg-success text-white hover:bg-success-bg hover:text-success" onClick={() => { updateOrderStatus(id, 'QA Review'); addComment(id, 'Design completed and sent to QA for review.'); }}>
+144:                             <CheckCircle size={18} className="mr-2 inline" /> Done - Send to QA
+145:                           </Button>
+146:                         )}
+147:                       </>
+148:                     )}
+149:                   </div>
+150:                 )}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:22:17Z
+Completed At: 2026-06-15T06:22:17Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 639
+Total Bytes: 30523
+Showing lines 400 to 600
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+400:   }
+401: 
+402:   const handleAddComment = (e) => {
+403:     e.preventDefault();
+404:     if (commentText.trim()) {
+405:       addComment(id, commentText);
+406:       setCommentText('');
+407:     }
+408:   };
+409: 
+410:   const handleReject = () => {
+411:     if (rejectReason.trim()) {
+412:       updateOrderStatus(id, 'Revision Required');
+413:       addComment(id, `Proof Rejected by QA. Reason: ${rejectReason}`);
+414:       setShowRejectInput(false);
+415:       setRejectReason('');
+416:     }
+417:   };
+418: 
+419:   const handleFileUpload = (file) => {
+420:     uploadProof(id, file);
+421:     addComment(id, `Uploaded new proof: ${file.name}`);
+422:   };
+423: 
+424:   const getStatusColorClass = (status) => {
+425:     if (status === 'Approved' || status === 'Proof Sent to Customer') return 'bg-success-bg border-success';
+426:     if (status === 'Assigned to Designer' || status === 'Revision Required') return 'bg-warning-bg border-warning';
+427:     if (status === 'QA Review') return 'bg-primary-light border-primary';
+428:     return 'bg-bg-main border-border';
+429:   };
+430:   const cardStatusClass = getStatusColorClass(order.status);
+431: 
+432:   return (
+433:     <div className="flex flex-col gap-6 pb-12">
+434:       <div className="flex items-center justify-between">
+435:         <div className="flex items-center gap-4">
+436:           <Button variant="ghost" onClick={() => navigate('/orders')} className="p-2">
+437:             <ArrowLeft size={20} />
+438:           </Button>
+439:           <div>
+440:             <h1 className="text-2xl font-bold">Order {order.id}</h
+<truncated 8056 bytes>
+   <div className="flex flex-col gap-5">
+575:                   {order.attachments && order.attachments.length > 0 && (
+576:                     <div>
+577:                       <p className="text-xs text-muted mb-2">Images & Files</p>
+578:                       <div className="grid grid-cols-4 xl:grid-cols-5 gap-3">
+579:                         {order.attachments.map((file, i) => (
+580:                           <div key={i} className="border border-border rounded-md overflow-hidden bg-white relative group shadow-sm hover:shadow transition-shadow">
+581:                              {file.url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || file.url.startsWith('blob:') ? (
+582:                                <img src={file.url} alt={file.name} className="w-full h-24 object-cover" />
+583:                              ) : (
+584:                                <div className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+585:                                  {file.name}
+586:                                </div>
+587:                              )}
+588:                              <div className="p-2 text-xs truncate bg-bg-card border-t border-border" title={file.name}>{file.name}</div>
+589:                           </div>
+590:                         ))}
+591:                       </div>
+592:                     </div>
+593:                   )}
+594:                   
+595:                   {order.voiceNote && (
+596:                     <div>
+597:                       <p className="text-xs text-muted mb-2">Voice Note</p>
+598:                       <div className="flex items-center gap-4 bg-white border border-border p-3 rounded-md w-max min-w-[250px] shadow-sm">
+599:                         <button className="p-2 bg-success-bg text-success rounded-full">
+600:                           <Mic size={20} />
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T06:28:36Z
+Completed At: 2026-06-15T06:28:36Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 639
+Total Bytes: 30523
+Showing lines 600 to 639
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+600:                           <Mic size={20} />
+601:                         </button>
+602:                         <div className="flex-1 text-sm font-medium text-success">{order.voiceNote.name}</div>
+603:                         <button className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
+604:                           <Play size={16} fill="currentColor" />
+605:                         </button>
+606:                       </div>
+607:                     </div>
+608:                   )}
+609: 
+610:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+611:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+612:                   )}
+613:                 </div>
+614:               </div>
+615: 
+616:             </CardBody>
+617:             {/* Download Files Button matching the screenshot */}
+618:             {order.attachments && order.attachments.length > 0 && (
+619:               <div className="px-6 pb-6 flex justify-end">
+620:                 <Button 
+621:                   className="bg-primary text-white hover:bg-primary-hover px-6 py-2 rounded-full text-sm font-semibold shadow-sm"
+622:                   onClick={() => {
+623:                     order.attachments.forEach(file => {
+624:                       const a = document.createElement('a');
+625:                       a.href = file.url;
+626:                       a.download = file.name;
+627:                       document.body.appendChild(a);
+628:                       a.click();
+629:                       document.body.removeChild(a);
+630:                     });
+631:                   }}
+632:                 >
+633:                   Download files
+634:                 </Button>
+635:               </div>
+636:             )}
+637:           </Card>
+638: 
+639:           
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T09:25:56Z
+Completed At: 2026-06-15T09:25:56Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 467
+Total Bytes: 23736
+Showing lines 467 to 467
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+467: export default OrderDetails;
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T09:34:03Z
+Completed At: 2026-06-15T09:34:04Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 465
+Total Bytes: 23749
+Showing lines 20 to 60
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+20:   const getAvatarColor = (name) => {
+21:     let hash = 0;
+22:     if (!name) return '#4F46E5';
+23:     for (let i = 0; i < name.length; i++) {
+24:       hash = name.charCodeAt(i) + ((hash << 5) - hash);
+25:     }
+26:     const c = (hash & 0x00FFFFFF).toString(16).toUpperCase();
+27:     return '#' + '00000'.substring(0, 6 - c.length) + c;
+28:   };
+29: 
+30:   const getInitials = (name) => {
+31:     return name ? name.substring(0, 2).toUpperCase() : 'U';
+32:   };
+33: 
+34:   useEffect(() => {
+35:     const fetchOrder = async () => {
+36:       try {
+37:         const res = await fetch(`http://localhost:3001/api/orders/${id}`);
+38:         if (res.ok) {
+39:           const data = await res.json();
+40:           setOrder(data);
+41:         }
+42:       } catch (e) {
+43:         console.error(e);
+44:       } finally {
+45:         setLoading(false);
+46:       }
+47:     };
+48:     fetchOrder();
+49:   }, [id]);
+50: 
+51:   const addComment = async (orderId, text) => {
+52:     const token = localStorage.getItem('token');
+53:     try {
+54:       await fetch(`http://localhost:3001/api/orders/${orderId}/comment`, {
+55:         method: 'POST',
+56:         headers: {
+57:           'Content-Type': 'application/json',
+58:           'Authorization': `Bearer ${token}`
+59:         },
+60:         body: JSON.stringify({ text })
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T09:40:22Z
+Completed At: 2026-06-15T09:40:22Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 300 to 439
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+300:                   </Button>
+301:                 </>
+302:               )}
+303:             </div>
+304:           )}
+305:           {currentUser.role?.toUpperCase() !== 'DESIGNER' && currentUser.role?.toUpperCase() !== 'QA' && order.status === 'Approved' && (
+306:             <Button onClick={() => { 
+307:               updateOrderStatus(id, 'Proof Sent to Customer'); 
+308:               addComment(id, `Proof document sent to customer for review.`); 
+309:             }} className="bg-primary text-white hover:bg-primary-hover">
+310:               <Send size={18} /> Send Proof to Customer
+311:             </Button>
+312:           )}
+313:         </div>
+314:       </div>
+315: 
+316:       <div className={`grid ${currentUser.role === 'QA' ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3'} gap-4 lg:gap-6`}>
+317:         <div className="col-span-1 flex flex-col gap-4">
+318:           <Card className={cardStatusClass}>
+319:             <CardHeader title="Designer's Bin: Order Requirements" icon={FileBox} />
+320:             <CardBody className="flex flex-col gap-6">
+321:               
+322:               {/* Product Info Group */}
+323:               <div>
+324:                 <h3 className="text-sm font-bold text-primary mb-4 border-b border-border pb-2">1. Product Specifications</h3>
+325:                 <div className="bg-bg-main p-5 rounded-lg border border-border grid grid-cols-2 md:grid-cols-4 gap-4">
+326:                   
+327:                   {/* Category Box */}
+328:                   <div className="flex flex-col gap-1.5">
+329:                     <label className=
+<truncated 5084 bytes>
+v className="w-full h-24 flex items-center justify-center text-xs text-muted p-2 text-center">
+405:                                  {file.name}
+406:                                </div>
+407:                              )}
+408:                              <div className="p-2 text-xs truncate bg-bg-card border-t border-border" title={file.name}>{file.name}</div>
+409:                           </div>
+410:                         ))}
+411:                       </div>
+412:                     </div>
+413:                   )}
+414:                   
+415:                   {order.voiceNote && (
+416:                     <div>
+417:                       <p className="text-xs text-muted mb-2">Voice Note</p>
+418:                       <div className="flex items-center gap-4 bg-white border border-border p-3 rounded-md w-max min-w-[250px] shadow-sm">
+419:                         <button className="p-2 bg-success-bg text-success rounded-full">
+420:                           <Mic size={20} />
+421:                         </button>
+422:                         <div className="flex-1 text-sm font-medium text-success">{order.voiceNote.name}</div>
+423:                         <button className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
+424:                           <Play size={16} fill="currentColor" />
+425:                         </button>
+426:                       </div>
+427:                     </div>
+428:                   )}
+429: 
+430:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+431:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+432:                   )}
+433:                 </div>
+434:               </div>
+435: 
+436:             </CardBody>
+437:           </Card>
+438: 
+439:           
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T09:40:29Z
+Completed At: 2026-06-15T09:40:30Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 430 to 439
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+430:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+431:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+432:                   )}
+433:                 </div>
+434:               </div>
+435: 
+436:             </CardBody>
+437:           </Card>
+438: 
+439:           
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T10:29:53Z
+Completed At: 2026-06-15T10:29:53Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 439
+Total Bytes: 22643
+Showing lines 430 to 439
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+430:                   {(!order.attachments || order.attachments.length === 0) && !order.voiceNote && (
+431:                     <p className="text-sm text-muted">No additional assets uploaded for this order.</p>
+432:                   )}
+433:                 </div>
+434:               </div>
+435: 
+436:             </CardBody>
+437:           </Card>
+438: 
+439:           
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
+
+
+==========
+
+Created At: 2026-06-15T11:02:52Z
+Completed At: 2026-06-15T11:02:52Z
+File Path: `file:///d:/YOODE_ORDER%20Sheet/frontend/src/pages/OrderDetails.jsx`
+Total Lines: 578
+Total Bytes: 29652
+Showing lines 1 to 20
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: </div>
+2: 
+3:         <div className="col-span-1 flex flex-col gap-4">
+4:           <Card className={cardStatusClass}>
+5:             <CardHeader title="Communication & Comments" icon={MessageSquare} />
+6:             <CardBody>
+7:               <div className="flex flex-col gap-4 mb-6 pr-2" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+8:                 {[...order.comments].reverse().map(c => (
+9:                   <div key={c.id} className="bg-bg-main border border-border rounded-lg p-4 flex items-start gap-4 w-full relative">
+10:                     <div 
+11:                       className="flex items-center justify-center text-white font-semibold text-sm rounded-full"
+12:                       style={{ 
+13:                         backgroundColor: getAvatarColor(c.author), 
+14:                         width: '40px', 
+15:                         height: '40px',
+16:                         flex: '0 0 40px',
+17:                         borderRadius: '50%'
+18:                       }}
+19:                     >
+20:                       {getInitials(c.author)}
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
