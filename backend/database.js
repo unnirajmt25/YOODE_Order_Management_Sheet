@@ -64,7 +64,10 @@ const poolPromise = new sql.ConnectionPool(config)
           Notes TEXT,
           Status VARCHAR(50),
           OrderDate DATETIME DEFAULT GETDATE(),
-          AssignedToUserID VARCHAR(50) NULL
+          AssignedToUserID VARCHAR(50) NULL,
+          DesignerName VARCHAR(100) NULL,
+          CSRName VARCHAR(100) NULL,
+          QAName VARCHAR(100) NULL
       );
 
       IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='OrderSizes' and xtype='U')

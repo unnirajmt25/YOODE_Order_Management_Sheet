@@ -97,6 +97,9 @@ const getFullOrder = async (id) => {
       date: order.OrderDate ? new Date(order.OrderDate).toISOString() : null,
       assignedTo: order.AssignedToUserID,
       assignedToName: order.AssignedToUserID,
+      designerName: order.DesignerName || null,
+      csrName: order.CSRName || null,
+      qaName: order.QAName || null,
       productImageUrl: order.ProductImageUrl,
       sizes: sizesResult.recordset,
       attachments,
@@ -428,9 +431,10 @@ app.post('/api/orders', authenticateToken, upload.any(), async (req, res) => {
             .input('notes', sql.VarChar(sql.MAX), data.notes)
             .input('status', sql.VarChar, status)
             .input('date', sql.DateTime, date)
+            .input('csrName', sql.VarChar, req.user.name)
             .query(`INSERT INTO Orders 
-                (OrderID, Category, ProductName, ProductCode, Sleeve, Color, CustomerName, Phone, Email, Address, Notes, Status, OrderDate, AssignedToUserID) 
-                VALUES (@id, @cat, @pName, @pCode, @sleeve, @color, @cName, @phone, @email, @addr, @notes, @status, @date, NULL)`);
+                (OrderID, Category, ProductName, ProductCode, Sleeve, Color, CustomerName, Phone, Email, Address, Notes, Status, OrderDate, AssignedToUserID, CSRName) 
+                VALUES (@id, @cat, @pName, @pCode, @sleeve, @color, @cName, @phone, @email, @addr, @notes, @status, @date, NULL, @csrName)`);
 
           let sizes = [];
           try { sizes = JSON.parse(data.sizes); } catch(e){}
@@ -533,6 +537,12 @@ app.put('/api/orders/:id/status', authenticateToken, async (req, res) => {
           request.input('assignedTo', sql.VarChar, assignedTo);
       }
 
+      // Save QAName when status changes to QA Review
+      if (status === 'QA Review') {
+          query = query.replace('WHERE', ', QAName = @qaName WHERE');
+          request.input('qaName', sql.VarChar, req.user.name);
+      }
+
       await request.query(query);
 
       if (comment) {
@@ -581,9 +591,10 @@ app.post('/api/orders/assign-next', authenticateToken, async (req, res) => {
           await updateRequest
               .input('id', sql.VarChar, id)
               .input('userId', sql.VarChar, req.user.formattedId)
+              .input('designerName', sql.VarChar, req.user.name)
               .query(`
                   UPDATE Orders 
-                  SET AssignedToUserID = @userId 
+                  SET AssignedToUserID = @userId, DesignerName = @designerName 
                   WHERE OrderID = @id
               `);
 

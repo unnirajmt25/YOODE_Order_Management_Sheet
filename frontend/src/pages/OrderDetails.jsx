@@ -93,40 +93,47 @@ export const OrderDetails = () => {
         <div className="max-w-7xl mx-auto">
           
           {activeTab === 'job-info' && (
-            <div className="flex flex-col lg:flex-row gap-6">
+            <div className="job-info-layout">
               
-              {/* LEFT COLUMN (40%) */}
-              <div className="w-full lg:w-[40%] flex flex-col gap-6">
-                <div className="saas-card p-6 flex flex-col items-center">
-                  <div className="bg-slate-100 rounded-xl w-full aspect-square flex items-center justify-center mb-4 overflow-hidden group">
+              {/* LEFT COLUMN - Product Image */}
+              <div className="job-info-left">
+                <div className="product-image-card">
+                  <div className="product-image-main">
                     {order.productImageUrl ? (
-                      <img src={order.productImageUrl} alt="Product" className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
+                      <img src={order.productImageUrl} alt="Product" />
                     ) : (
-                      <img src="/placeholder.png" alt="Placeholder" className="w-3/4 h-3/4 object-contain opacity-50 group-hover:scale-110 transition-transform duration-500" />
+                      <img src="/placeholder.png" alt="Placeholder" style={{ opacity: 0.3 }} />
                     )}
                   </div>
-                  <div className="flex gap-3 w-full justify-center">
-                    <div className="w-16 h-16 border-2 border-primary rounded-md bg-slate-100 cursor-pointer overflow-hidden">
-                       {order.productImageUrl ? <img src={order.productImageUrl} className="w-full h-full object-contain" /> : <div className="w-full h-full bg-slate-200"></div>}
+                  
+                  <div className="product-thumbnails">
+                    <div className="product-thumb active">
+                      {order.productImageUrl ? (
+                        <img src={order.productImageUrl} alt="Front" />
+                      ) : (
+                        <div className="product-thumb-placeholder product-thumb-dark">FRONT</div>
+                      )}
                     </div>
-                    <div className="w-16 h-16 border border-border rounded-md bg-slate-100 cursor-pointer overflow-hidden opacity-70 hover:opacity-100 transition-opacity">
-                      <div className="w-full h-full bg-slate-300"></div>
+                    <div className="product-thumb">
+                      {order.productImageUrl ? (
+                        <img src={order.productImageUrl} alt="Side" style={{ opacity: 0.7 }} />
+                      ) : (
+                        <div className="product-thumb-placeholder product-thumb-dark">SIDE</div>
+                      )}
                     </div>
-                    <div className="w-16 h-16 border border-border rounded-md bg-slate-100 cursor-pointer overflow-hidden opacity-70 hover:opacity-100 transition-opacity">
-                      <div className="w-full h-full bg-slate-400"></div>
+                    <div className="product-thumb product-thumb-dark">
+                      <div className="product-thumb-placeholder">BACK</div>
                     </div>
-                    <div className="w-16 h-16 border border-border rounded-md bg-slate-100 cursor-pointer overflow-hidden opacity-70 hover:opacity-100 transition-opacity flex items-center justify-center bg-black">
-                      <span className="text-white text-[10px]">Fabric</span>
+                    <div className="product-thumb product-thumb-darker">
+                      <div className="product-thumb-placeholder">FABRIC</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* RIGHT COLUMN (60%) */}
-              <div className="w-full lg:w-[60%] flex flex-col gap-6">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900 mb-2">{order.productName || "Men's Mandarin Collar Set-in Half Sleeve With Zipper Jersey"}</h2>
-                </div>
+              {/* RIGHT COLUMN - Content */}
+              <div className="job-info-right">
+                <h2 className="product-title">{order.productName || "Men's Mandarin Collar Set-in Half Sleeve With Zipper Jersey"}</h2>
 
                 {/* Imprint Specs */}
                 <div className="saas-card">
