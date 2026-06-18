@@ -11,6 +11,8 @@ import { Login } from './pages/Login';
 import { CreateEmployee } from './pages/CreateEmployee';
 import { CustomerProof } from './pages/CustomerProof';
 
+import { AdminProducts } from './pages/AdminProducts';
+
 const ProtectedRoute = ({ children }) => {
   const { currentUser } = useAppContext();
   if (!currentUser) {
@@ -30,6 +32,7 @@ const AppRoutes = () => {
         <Route path="create-employee" element={<CreateEmployee />} />
         <Route path="orders" element={<OrderList />} />
         <Route path="orders/:id" element={<OrderDetails />} />
+        <Route path="admin/products" element={<AdminProducts />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

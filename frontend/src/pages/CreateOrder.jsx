@@ -66,14 +66,29 @@ const PRODUCT_NAMES = [
   "Men's Athletic Shorts - Superpoly 220 GSM"
 ];
 
-const PRODUCTS = PRODUCT_NAMES.map((name, index) => ({
-  name,
-  code: `PC-${String(index + 1).padStart(3, '0')}`
-}));
-
 export const CreateOrder = () => {
-  const { addOrder, orders } = useAppContext();
+  const { addOrder, currentUser } = useAppContext();
   const navigate = useNavigate();
+  const [dbProducts, setDbProducts] = useState([]);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch('/api/products', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setDbProducts(data);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const [formData, setFormData] = useState({
     category: '',
@@ -215,16 +230,16 @@ export const CreateOrder = () => {
               value={formData.productName}
               onChange={(e) => {
                 const selectedName = e.target.value;
-                const match = PRODUCTS.find(p => p.name === selectedName);
+                const match = dbProducts.find(p => p.ProductName === selectedName);
                 setFormData({ 
                   ...formData, 
                   productName: selectedName, 
-                  productCode: match ? match.code : '' 
+                  productCode: match ? match.ProductCode : '' 
                 });
               }}
               options={[
                 {label: 'Select Product Name', value: ''},
-                ...PRODUCTS.map(p => ({label: p.name, value: p.name}))
+                ...dbProducts.map(p => ({label: p.ProductName, value: p.ProductName}))
               ]}
               required 
             />
@@ -234,16 +249,16 @@ export const CreateOrder = () => {
               value={formData.productCode}
               onChange={(e) => {
                 const selectedCode = e.target.value;
-                const match = PRODUCTS.find(p => p.code === selectedCode);
+                const match = dbProducts.find(p => p.ProductCode === selectedCode);
                 setFormData({ 
                   ...formData, 
                   productCode: selectedCode, 
-                  productName: match ? match.name : '' 
+                  productName: match ? match.ProductName : '' 
                 });
               }}
               options={[
                 {label: 'Select Product Code', value: ''},
-                ...PRODUCTS.map(p => ({label: p.code, value: p.code}))
+                ...dbProducts.map(p => ({label: p.ProductCode, value: p.ProductCode}))
               ]}
               required
             />
@@ -477,7 +492,12 @@ export const CreateOrder = () => {
         <CardBody className="grid grid-cols-4 gap-6">
             <Select 
               label="Sales Person" 
-              options={[{label: 'Select sales person', value: ''}, {label: 'Alex', value: 'Alex'}, {label: 'Sam', value: 'Sam'}]}
+              options={[
+                {label: 'Select sales person', value: ''}, 
+                {label: currentUser?.name || 'Current User', value: currentUser?.formattedId || ''}
+              ]}
+              value={currentUser?.formattedId || ''}
+              disabled
             />
             <Input 
               label="Total Quantity" 

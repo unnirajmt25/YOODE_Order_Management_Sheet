@@ -33,7 +33,20 @@ const poolPromise = new sql.ConnectionPool(config)
           FullName VARCHAR(100),
           Email VARCHAR(100) UNIQUE,
           RoleID INT FOREIGN KEY REFERENCES Roles(RoleID),
-          CreatedAt DATETIME DEFAULT GETDATE()
+          MobileNumber VARCHAR(20) NULL,
+          CreatedAt DATETIME DEFAULT GETDATE(),
+          IsActive BIT DEFAULT 1
+      );
+
+      IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Products' and xtype='U')
+      CREATE TABLE Products (
+          ProductID INT IDENTITY(1,1) PRIMARY KEY,
+          ProductName VARCHAR(255) NOT NULL,
+          ProductCode VARCHAR(100) NOT NULL UNIQUE,
+          ImageUrl VARCHAR(1000) NULL,
+          Category VARCHAR(100) NULL,
+          CreatedAt DATETIME DEFAULT GETDATE(),
+          IsActive BIT DEFAULT 1
       );
 
       IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Orders' and xtype='U')
@@ -95,7 +108,7 @@ const poolPromise = new sql.ConnectionPool(config)
       -- Insert default roles if table is empty
       IF NOT EXISTS (SELECT 1 FROM Roles)
       BEGIN
-          INSERT INTO Roles (RoleName) VALUES ('CSR'), ('Designer'), ('QA');
+          INSERT INTO Roles (RoleName) VALUES ('ADMIN'), ('CSR'), ('Designer'), ('QA');
       END
     `;
     
@@ -108,11 +121,13 @@ const poolPromise = new sql.ConnectionPool(config)
             const bcrypt = require('bcryptjs');
             const hash = await bcrypt.hash('123', 8);
             await pool.request().query(`
+                DECLARE @adminRoleId INT = (SELECT RoleID FROM Roles WHERE RoleName = 'ADMIN');
                 DECLARE @csrRoleId INT = (SELECT RoleID FROM Roles WHERE RoleName = 'CSR');
                 DECLARE @desRoleId INT = (SELECT RoleID FROM Roles WHERE RoleName = 'Designer');
                 DECLARE @qaRoleId INT = (SELECT RoleID FROM Roles WHERE RoleName = 'QA');
                 
                 INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleID) VALUES 
+                ('admin', '${hash}', 'System Admin', 'admin@example.com', @adminRoleId),
                 ('csr', '${hash}', 'Alex (CSR)', 'csr@example.com', @csrRoleId),
                 ('designer', '${hash}', 'Sarah (Designer)', 'designer@example.com', @desRoleId),
                 ('qa', '${hash}', 'John (QA)', 'qa@example.com', @qaRoleId);

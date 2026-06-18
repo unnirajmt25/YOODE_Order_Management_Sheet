@@ -25,9 +25,14 @@ export const Sidebar = () => {
         )}
 
         {currentUser.role === 'ADMIN' && (
-          <NavLink to="/create-employee" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            <UserPlus size={20} /> Create Employee
-          </NavLink>
+          <>
+            <NavLink to="/create-employee" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <UserPlus size={20} /> Create Employee
+            </NavLink>
+            <NavLink to="/admin/products" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <LayoutDashboard size={20} /> Products
+            </NavLink>
+          </>
         )}
 
         <NavLink to="/orders" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>

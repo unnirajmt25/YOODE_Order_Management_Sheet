@@ -53,9 +53,10 @@ const getFullOrder = async (id) => {
     const orderResult = await pool.request()
       .input('id', sql.VarChar, id)
       .query(`
-        SELECT * 
-        FROM Orders
-        WHERE OrderID = @id
+        SELECT o.*, p.ImageUrl as ProductImageUrl
+        FROM Orders o
+        LEFT JOIN Products p ON o.ProductCode = p.ProductCode
+        WHERE o.OrderID = @id
       `);
       
     if (orderResult.recordset.length === 0) return null;
@@ -96,6 +97,7 @@ const getFullOrder = async (id) => {
       date: order.OrderDate ? new Date(order.OrderDate).toISOString() : null,
       assignedTo: order.AssignedToUserID,
       assignedToName: order.AssignedToUserID,
+      productImageUrl: order.ProductImageUrl,
       sizes: sizesResult.recordset,
       attachments,
       voiceNote: voiceNoteRow ? { name: voiceNoteRow.name, url: voiceNoteRow.url } : null,
@@ -151,6 +153,102 @@ app.post('/api/login', async (req, res) => {
         formattedId
       }
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/products', authenticateToken, async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request().query('SELECT * FROM Products WHERE IsActive = 1 ORDER BY ProductCode');
+    res.json(result.recordset);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/products', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Forbidden' });
+    const { ProductCode, ProductName, Category } = req.body;
+    const pool = await poolPromise;
+    await pool.request()
+      .input('code', sql.VarChar, ProductCode)
+      .input('name', sql.VarChar, ProductName)
+      .input('category', sql.VarChar, Category)
+      .query('INSERT INTO Products (ProductCode, ProductName, Category) VALUES (@code, @name, @category)');
+    
+    // Return the inserted product
+    const newProduct = await pool.request().input('code', sql.VarChar, ProductCode).query('SELECT * FROM Products WHERE ProductCode = @code');
+    res.json(newProduct.recordset[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/products/:id', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Forbidden' });
+    const id = req.params.id;
+    const { ProductCode, ProductName, Category } = req.body;
+    const pool = await poolPromise;
+    await pool.request()
+      .input('id', sql.Int, id)
+      .input('code', sql.VarChar, ProductCode)
+      .input('name', sql.VarChar, ProductName)
+      .input('category', sql.VarChar, Category)
+      .query('UPDATE Products SET ProductCode = @code, ProductName = @name, Category = @category WHERE ProductID = @id');
+    
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/products/:id', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Forbidden' });
+    const id = req.params.id;
+    const pool = await poolPromise;
+    
+    // Check if product is used in any orders first
+    const productRes = await pool.request().input('id', sql.Int, id).query('SELECT ProductCode FROM Products WHERE ProductID = @id');
+    if (productRes.recordset.length > 0) {
+      const code = productRes.recordset[0].ProductCode;
+      const orderRes = await pool.request().input('code', sql.VarChar, code).query('SELECT 1 FROM Orders WHERE ProductCode = @code');
+      if (orderRes.recordset.length > 0) {
+        return res.status(400).json({ error: 'Cannot delete product because it is associated with existing orders. You can set it to inactive instead.' });
+      }
+    }
+
+    await pool.request()
+      .input('id', sql.Int, id)
+      .query('DELETE FROM Products WHERE ProductID = @id');
+      
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/products/:code/image', authenticateToken, upload.single('image'), async (req, res) => {
+  try {
+    if (req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Forbidden: Admins only' });
+    }
+    const code = req.params.code;
+    if (!req.file) return res.status(400).json({ error: 'No image uploaded' });
+    
+    const imageUrl = `/uploads/${req.file.filename}`;
+    const pool = await poolPromise;
+    
+    await pool.request()
+      .input('code', sql.VarChar, code)
+      .input('url', sql.VarChar, imageUrl)
+      .query('UPDATE Products SET ImageUrl = @url WHERE ProductCode = @code');
+      
+    res.json({ imageUrl });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
