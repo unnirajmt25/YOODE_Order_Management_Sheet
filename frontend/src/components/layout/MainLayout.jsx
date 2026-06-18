@@ -4,6 +4,7 @@ import { LayoutDashboard, PlusCircle, ListTodo, Users, LogOut, Settings } from '
 import { useAppContext } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Sidebar } from './Sidebar';
+import './MainLayout.css';
 
 export const MainLayout = () => {
   const { currentUser, logout } = useAppContext();

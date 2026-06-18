@@ -306,6 +306,77 @@ app.post('/api/users/create', authenticateToken, async (req, res) => {
   }
 });
 
+app.get('/api/users', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Forbidden: Admins only' });
+    }
+    const pool = await poolPromise;
+    const result = await pool.request().query(`
+      SELECT u.UserID, u.Username, u.FullName, u.Email, u.RoleID, r.RoleName, u.MobileNumber, u.IsActive
+      FROM Users u
+      JOIN Roles r ON u.RoleID = r.RoleID
+    `);
+    res.json(result.recordset);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/users/:id', authenticateToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Forbidden: Admins only' });
+    }
+    const id = req.params.id;
+    const { employeeId, fullName, mobNumber, email, roleId, status, password } = req.body;
+
+    const pool = await poolPromise;
+
+    const existing = await pool.request()
+      .input('username', sql.VarChar, employeeId)
+      .input('id', sql.Int, id)
+      .query('SELECT 1 FROM Users WHERE Username = @username AND UserID != @id');
+      
+    if (existing.recordset.length > 0) {
+      return res.status(400).json({ error: 'Employee ID already exists' });
+    }
+
+    let query = `
+      UPDATE Users
+      SET Username = @username,
+          FullName = @fullName,
+          Email = @email,
+          RoleID = @roleId,
+          MobileNumber = @mobile,
+          IsActive = @active
+    `;
+
+    const request = pool.request()
+      .input('id', sql.Int, id)
+      .input('username', sql.VarChar, employeeId)
+      .input('fullName', sql.VarChar, fullName)
+      .input('email', sql.VarChar, email || null)
+      .input('roleId', sql.Int, parseInt(roleId))
+      .input('mobile', sql.VarChar, mobNumber || null)
+      .input('active', sql.Bit, status !== false ? 1 : 0);
+
+    if (password && password.trim() !== '') {
+      const hash = await bcrypt.hash(password, 10);
+      query += `, PasswordHash = @hash`;
+      request.input('hash', sql.VarChar, hash);
+    }
+
+    query += ` WHERE UserID = @id`;
+
+    await request.query(query);
+
+    res.json({ message: 'User updated successfully' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/orders', authenticateToken, async (req, res) => {
   try {
     const pool = await poolPromise;

@@ -108,7 +108,7 @@ export const CreateOrder = () => {
 
   const [attachments, setAttachments] = useState([]);
   const [voiceNote, setVoiceNote] = useState(null);
-  
+
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const mediaRecorderRef = React.useRef(null);
@@ -168,7 +168,7 @@ export const CreateOrder = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     const data = new FormData();
     Object.keys(formData).forEach(key => {
       if (key === 'sizes') {
@@ -209,56 +209,56 @@ export const CreateOrder = () => {
         <Card className="col-span-1">
           <CardHeader title="Product Information" icon={Package} />
           <CardBody className="flex flex-col gap-4">
-            <Select 
-              label="Category" 
+            <Select
+              label="Category"
               name="category"
               value={formData.category}
               onChange={handleChange}
               options={[
-                {label: 'Select Category', value: ''},
-                {label: 'T-shirts (V-neck and crewneck)', value: 'T-shirts (V-neck and crewneck)'},
-                {label: 'Polos', value: 'Polos'},
-                {label: 'Tank tops', value: 'Tank tops'},
-                {label: 'Button-down shirts', value: 'Button-down shirts'},
-                {label: 'Jerseys', value: 'Jerseys'},
-                {label: 'Bottoms', value: 'Bottoms'}
+                { label: 'Select Category', value: '' },
+                { label: 'T-shirts (V-neck and crewneck)', value: 'T-shirts (V-neck and crewneck)' },
+                { label: 'Polos', value: 'Polos' },
+                { label: 'Tank tops', value: 'Tank tops' },
+                { label: 'Button-down shirts', value: 'Button-down shirts' },
+                { label: 'Jerseys', value: 'Jerseys' },
+                { label: 'Bottoms', value: 'Bottoms' }
               ]}
             />
-            <Select 
-              label="Product Name" 
+            <Select
+              label="Product Name"
               name="productName"
               value={formData.productName}
               onChange={(e) => {
                 const selectedName = e.target.value;
                 const match = dbProducts.find(p => p.ProductName === selectedName);
-                setFormData({ 
-                  ...formData, 
-                  productName: selectedName, 
-                  productCode: match ? match.ProductCode : '' 
+                setFormData({
+                  ...formData,
+                  productName: selectedName,
+                  productCode: match ? match.ProductCode : ''
                 });
               }}
               options={[
-                {label: 'Select Product Name', value: ''},
-                ...dbProducts.map(p => ({label: p.ProductName, value: p.ProductName}))
+                { label: 'Select Product Name', value: '' },
+                ...dbProducts.map(p => ({ label: p.ProductName, value: p.ProductName }))
               ]}
-              required 
+              required
             />
-            <Select 
-              label="Product Code" 
+            <Select
+              label="Product Code"
               name="productCode"
               value={formData.productCode}
               onChange={(e) => {
                 const selectedCode = e.target.value;
                 const match = dbProducts.find(p => p.ProductCode === selectedCode);
-                setFormData({ 
-                  ...formData, 
-                  productCode: selectedCode, 
-                  productName: match ? match.ProductName : '' 
+                setFormData({
+                  ...formData,
+                  productCode: selectedCode,
+                  productName: match ? match.ProductName : ''
                 });
               }}
               options={[
-                {label: 'Select Product Code', value: ''},
-                ...dbProducts.map(p => ({label: p.ProductCode, value: p.ProductCode}))
+                { label: 'Select Product Code', value: '' },
+                ...dbProducts.map(p => ({ label: p.ProductCode, value: p.ProductCode }))
               ]}
               required
             />
@@ -266,7 +266,7 @@ export const CreateOrder = () => {
               <label className="form-label font-medium text-primary">Sizes & Quantities</label>
               {formData.sizes.map((item, index) => (
                 <div key={index} className="flex gap-2 items-center">
-                  <Select 
+                  <Select
                     className="flex-1"
                     value={item.size}
                     onChange={(e) => {
@@ -275,13 +275,13 @@ export const CreateOrder = () => {
                       setFormData({ ...formData, sizes: newSizes });
                     }}
                     options={[
-                      {label: 'S', value: 'S'},
-                      {label: 'M', value: 'M'},
-                      {label: 'L', value: 'L'},
-                      {label: 'XL', value: 'XL'}
+                      { label: 'S', value: 'S' },
+                      { label: 'M', value: 'M' },
+                      { label: 'L', value: 'L' },
+                      { label: 'XL', value: 'XL' }
                     ]}
                   />
-                  <Input 
+                  <Input
                     type="number"
                     min="1"
                     className="w-20"
@@ -302,42 +302,42 @@ export const CreateOrder = () => {
                   )}
                 </div>
               ))}
-              <Button 
-                type="button" 
-                variant="outline" 
-                size="sm" 
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 className="w-full text-xs mt-2 border-dashed"
                 onClick={() => setFormData({ ...formData, sizes: [...formData.sizes, { size: 'M', quantity: 1 }] })}
               >
                 <Plus size={14} /> Add Size
               </Button>
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
-              <Select 
-                label="Sleeve" 
+              <Select
+                label="Sleeve"
                 name="sleeve"
                 value={formData.sleeve}
                 onChange={handleChange}
                 options={[
-                  {label: 'Select Sleeve', value: ''},
-                  {label: 'Half Sleeve', value: 'Half Sleeve'},
-                  {label: 'Full Sleeve', value: 'Full Sleeve'},
-                  {label: 'Sleeveless', value: 'Sleeveless'}
+                  { label: 'Select Sleeve', value: '' },
+                  { label: 'Half Sleeve', value: 'Half Sleeve' },
+                  { label: 'Full Sleeve', value: 'Full Sleeve' },
+                  { label: 'Sleeveless', value: 'Sleeveless' }
                 ]}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <Select 
-                label="Color" 
+              <Select
+                label="Color"
                 name="color"
                 value={formData.color}
                 onChange={handleChange}
                 options={[
-                  {label: 'Black', value: 'Black'},
-                  {label: 'White', value: 'White'},
-                  {label: 'Navy Blue', value: 'Navy Blue'},
-                  {label: 'Red', value: 'Red'}
+                  { label: 'Black', value: 'Black' },
+                  { label: 'White', value: 'White' },
+                  { label: 'Navy Blue', value: 'Navy Blue' },
+                  { label: 'Red', value: 'Red' }
                 ]}
               />
             </div>
@@ -350,10 +350,10 @@ export const CreateOrder = () => {
           <CardBody className="flex flex-col gap-4">
             <div className="form-control">
               <label className="form-label">Customer Note</label>
-              <textarea 
-                className="form-input" 
+              <textarea
+                className="form-input"
                 name="notes"
-                rows="4" 
+                rows="4"
                 placeholder="Add customer notes here..."
                 value={formData.notes}
                 onChange={handleChange}
@@ -395,29 +395,29 @@ export const CreateOrder = () => {
                     <Mic size={20} />
                   </div>
                 )}
-                
+
                 <div className="flex-1 text-sm font-medium">
                   {isRecording ? (
                     <span className="text-danger">Recording...</span>
                   ) : voiceNote ? (
                     <span className="text-success" title={voiceNote.name}>
-                      {voiceNote.name.length > 20 ? voiceNote.name.substring(0,20) + '...' : voiceNote.name}
+                      {voiceNote.name.length > 20 ? voiceNote.name.substring(0, 20) + '...' : voiceNote.name}
                     </span>
                   ) : (
                     <span className="text-muted">Record voice note</span>
                   )}
                 </div>
-                
+
                 <div className="text-xs font-semibold text-muted">
                   {isRecording ? formatTime(recordingTime) : voiceNote ? 'Ready' : '0:00'}
                 </div>
-                
+
                 {voiceNote ? (
                   <>
                     <button type="button" onClick={() => {
-                        const audio = new Audio(voiceNote.url);
-                        audio.play();
-                      }} className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
+                      const audio = new Audio(voiceNote.url);
+                      audio.play();
+                    }} className="p-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors">
                       <Play size={16} fill="currentColor" />
                     </button>
                     <button type="button" onClick={deleteRecording} className="p-2 text-danger hover:bg-danger-bg rounded-full transition-colors">
@@ -434,50 +434,50 @@ export const CreateOrder = () => {
         <Card className="col-span-1">
           <CardHeader title="Customer Details" icon={User} />
           <CardBody className="flex flex-col gap-4">
-            <Input 
-              label="Order Date" 
+            <Input
+              label="Order Date"
               type="date"
               name="orderDate"
               value={formData.orderDate}
               onChange={handleChange}
             />
-            <Input 
-              label="Delivery Date" 
+            <Input
+              label="Delivery Date"
               type="date"
               name="deliveryDate"
               value={formData.deliveryDate}
               onChange={handleChange}
             />
-            <Input 
-              label="Customer Name" 
+            <Input
+              label="Customer Name"
               name="customerName"
-              placeholder="Enter customer name" 
+              placeholder="Enter customer name"
               value={formData.customerName}
               onChange={handleChange}
-              required 
+              required
             />
-            <Input 
-              label="Phone Number" 
+            <Input
+              label="Phone Number"
               name="phone"
-              placeholder="Enter phone number" 
+              placeholder="Enter phone number"
               value={formData.phone}
               onChange={handleChange}
-              required 
+              required
             />
-            <Input 
-              label="Email" 
+            <Input
+              label="Email"
               type="email"
               name="email"
-              placeholder="Enter email" 
+              placeholder="Enter email"
               value={formData.email}
               onChange={handleChange}
             />
             <div className="form-control">
               <label className="form-label">Address</label>
-              <textarea 
-                className="form-input" 
+              <textarea
+                className="form-input"
                 name="address"
-                rows="3" 
+                rows="3"
                 placeholder="Enter address"
                 value={formData.address}
                 onChange={handleChange}
@@ -490,38 +490,38 @@ export const CreateOrder = () => {
       <Card>
         <CardHeader title="Order Details" icon={ClipboardList} />
         <CardBody className="grid grid-cols-4 gap-6">
-            <Select 
-              label="Sales Person" 
-              options={[
-                {label: 'Select sales person', value: ''}, 
-                {label: currentUser?.name || 'Current User', value: currentUser?.formattedId || ''}
-              ]}
-              value={currentUser?.formattedId || ''}
-              disabled
-            />
-            <Input 
-              label="Total Quantity" 
-              type="number"
-              value={formData.sizes.reduce((acc, curr) => acc + (curr.quantity || 0), 0)}
-              readOnly 
-            />
-            <Select 
-              label="Printing Method" 
-              options={[
-                {label: 'Screen Print', value: 'screen'}, 
-                {label: 'DTG', value: 'dtg'}, 
-                {label: 'Embroidery', value: 'embroidery'},
-                {label: 'AOP', value: 'aop'}
-              ]}
-            />
-            <div className="form-control">
-              <label className="form-label">Printing Side</label>
-              <div className="flex gap-4 mt-2">
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" defaultChecked /> Front</label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" defaultChecked /> Back</label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" /> Sleeve</label>
-              </div>
+          <Select
+            label="Sales Person"
+            options={[
+              { label: 'Select sales person', value: '' },
+              { label: currentUser?.name || 'Current User', value: currentUser?.formattedId || '' }
+            ]}
+            value={currentUser?.formattedId || ''}
+            disabled
+          />
+          <Input
+            label="Total Quantity"
+            type="number"
+            value={formData.sizes.reduce((acc, curr) => acc + (curr.quantity || 0), 0)}
+            readOnly
+          />
+          <Select
+            label="Printing Method"
+            options={[
+              { label: 'Screen Print', value: 'screen' },
+              { label: 'DTG', value: 'dtg' },
+              { label: 'Embroidery', value: 'embroidery' },
+              { label: 'AOP', value: 'aop' }
+            ]}
+          />
+          <div className="form-control">
+            <label className="form-label">Printing Side</label>
+            <div className="flex gap-4 mt-2">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" defaultChecked /> Front</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" defaultChecked /> Back</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" /> Sleeve</label>
             </div>
+          </div>
         </CardBody>
       </Card>
     </form>

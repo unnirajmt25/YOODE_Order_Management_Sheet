@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { User, Lock } from 'lucide-react';
+import './Login.css';
 
 export const Login = () => {
   const [username, setUsername] = useState('');

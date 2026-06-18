@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { FileClock, CheckCircle, Clock } from 'lucide-react';
+import './Dashboard.css';
 
 export const Dashboard = () => {
   const { currentUser, orders } = useAppContext();

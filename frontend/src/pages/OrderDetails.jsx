@@ -1,415 +1,334 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { ArrowLeft, MessageSquare, Send, CheckCircle, XCircle, FileBox, ImagePlus } from 'lucide-react';
+import { 
+  ArrowLeft, MessageSquare, MoreHorizontal, Layout, 
+  FileText, GitCommit, CheckSquare, Target, UploadCloud, Download
+} from 'lucide-react';
+import './OrderDetails.css';
 
 export const OrderDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { orders, currentUser, addComment, uploadProof, updateOrderStatus } = useAppContext();
-
+  
+  const [activeTab, setActiveTab] = useState('job-info');
+  
   const order = orders.find(o => o.id === id);
-  const [rejectReason, setRejectReason] = useState('');
-  const [showRejectInput, setShowRejectInput] = useState(false);
-  const [newComment, setNewComment] = useState('');
-  const chatBodyRef = useRef(null);
-
-  // Auto-scroll to bottom whenever comments change
-  useEffect(() => {
-    if (chatBodyRef.current) {
-      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
-    }
-  }, [order]);
-
-  const getInitials = (name) => {
-    const cleanName = name.split('(')[0].trim();
-    if (cleanName === 'System') return 'SY';
-    const words = cleanName.split(' ');
-    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-    return cleanName.substring(0, 2).toUpperCase();
-  };
-
-  const isImageUrl = (url) => {
-    if (!url) return false;
-    const lower = url.toLowerCase();
-    return (
-      lower.endsWith('.jpeg') ||
-      lower.endsWith('.jpg') ||
-      lower.endsWith('.gif') ||
-      lower.endsWith('.png') ||
-      lower.endsWith('.webp') ||
-      lower.startsWith('blob:')
-    );
-  };
 
   if (!order) {
     return (
-      <div className="flex flex-col items-center justify-center h-full">
+      <div className="flex flex-col items-center justify-center h-full saas-workspace">
         <h2 className="text-2xl font-bold mb-4">Order Not Found</h2>
         <Button onClick={() => navigate('/orders')}><ArrowLeft size={18} /> Back to Dashboard</Button>
       </div>
     );
   }
 
-  const handleFileUpload = async (file) => {
-    await uploadProof(id, file);
-    addComment(id, 'Uploaded new design proof: ' + file.name);
-  };
+  const createdDate = order.date ? new Date(order.date).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : 'May 24, 2024 • 10:30 AM';
 
-  const handleAddComment = (e) => {
-    e.preventDefault();
-    if (!newComment.trim()) return;
-    addComment(id, newComment);
-    setNewComment('');
-  };
+  // --- MOCK DATA ---
+  const mockImprintSpecs = [
+    { baseTrim: "Full Color | Black", location: "Front", method: "Full Color Process" }
+  ];
 
-  const handleReject = () => {
-    if (!rejectReason.trim()) {
-      alert('Please provide a reason for rejection.');
-      return;
-    }
-    updateOrderStatus(id, 'Revision Required');
-    addComment(id, 'Proof Rejected. Reason: ' + rejectReason);
-    setShowRejectInput(false);
-    setRejectReason('');
-  };
+  const mockDimensions = [
+    { height: "81.7500", width: "109.2500", fullColor: true }
+  ];
 
-  const cardStatusClass =
-    order.status === 'Approved' ? 'border-success' :
-    order.status === 'Revision Required' ? 'border-danger' :
-    order.status === 'Awaiting Approval' ? 'border-warning' : '';
+  const mockEmployees = [
+    { role: "CSR", title: "Customer Service Representative", name: order.customerName || "Alex Kim", initials: "CSR", bg: "#E0F2FE", color: "#0284C7" },
+    { role: "AK", title: "Graphic Artist", name: order.assignedToName || "Sarah", initials: "AK", bg: "#F3E8FF", color: "#7E22CE" }
+  ];
+
+  const mockWorkflowHistory = [
+    { status: "CSR Created Order", user: "Alex Kim", date: "May 24, 2024, 10:30 AM", remarks: "Initial order entry" },
+    { status: "Queue", user: "System", date: "May 24, 2024, 10:35 AM", remarks: "Waiting for assignment" },
+    { status: "Assigned to Designer", user: "Alex Kim", date: "May 24, 2024, 11:00 AM", remarks: "Assigned to Sarah" },
+    { status: "Design In Progress", user: "Sarah", date: "May 24, 2024, 11:15 AM", remarks: "Started working on artwork" }
+  ];
 
   return (
-    <div className="flex flex-col h-full max-w-7xl mx-auto">
-
-      {/* Page header */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => navigate('/orders')} className="p-2">
-            <ArrowLeft size={20} />
-          </Button>
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-text-main">Order {order.id}</h1>
-            <p className="text-sm text-muted mt-1 font-medium">
-              {order.category ? '[' + order.category + '] ' : ''}{order.productName}
-            </p>
+    <div className="saas-workspace">
+      
+      {/* HEADER SECTION */}
+      <div className="saas-header">
+        <div className="saas-header-top">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate('/orders')} className="p-2 border border-border rounded-md hover:bg-bg-main transition-colors text-text-main">
+              <ArrowLeft size={20} />
+            </button>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Order #{order.id.replace('YD-', '')}</h1>
+              <p className="text-sm text-slate-500 font-medium">Created on {createdDate}</p>
+            </div>
           </div>
-        </div>
-
-        <div className="flex gap-3">
-          <span className="bg-warning-bg text-warning text-xs px-3 py-1 rounded-full font-semibold border border-warning/20">
-            {order.status}
-          </span>
-          {currentUser.role && currentUser.role.toUpperCase() === 'QA' && order.status === 'Awaiting Approval' && (
-            <div className="flex gap-2">
-              {showRejectInput ? (
-                <div className="flex gap-2 items-center">
-                  <Input
-                    placeholder="Reason for revision..."
-                    value={rejectReason}
-                    onChange={(e) => setRejectReason(e.target.value)}
-                    className="w-64"
-                  />
-                  <Button onClick={handleReject} className="bg-danger text-white">Confirm Reject</Button>
-                  <Button variant="ghost" onClick={() => setShowRejectInput(false)}>Cancel</Button>
-                </div>
-              ) : (
-                <>
-                  <Button onClick={() => { updateOrderStatus(id, 'Approved'); addComment(id, 'Job approved by QA and sent to CSR.'); }} className="bg-success text-white">
-                    <CheckCircle size={18} /> Send to CSR
-                  </Button>
-                  <Button style={{ backgroundColor: 'var(--danger)', color: 'white', border: 'none' }} onClick={() => setShowRejectInput(true)}>
-                    <XCircle size={18} /> Send to Designer
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
-          {currentUser.role && currentUser.role.toUpperCase() !== 'DESIGNER' && currentUser.role.toUpperCase() !== 'QA' && (
-            <>
-              {order.status === 'Approved' && (
-                <Button onClick={() => { updateOrderStatus(id, 'Proof Sent to Customer'); addComment(id, 'Proof document sent to customer for review.'); }} className="bg-primary text-white hover:bg-primary-hover">
-                  <Send size={18} /> Send Proof to Customer
-                </Button>
-              )}
-              {order.status === 'Proof Sent to Customer' && (
-                <Button onClick={() => { updateOrderStatus(id, 'Completed'); addComment(id, 'Customer approved the proof. Job completed.'); }} className="bg-success text-white">
-                  <CheckCircle size={18} /> Customer Approved (Mark Completed)
-                </Button>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* 3-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 items-stretch">
-
-        {/* ── LEFT COLUMN: Designer's Bin ── */}
-        <div className="col-span-1 flex flex-col gap-4">
-
-          {/* Card 1: Product Specifications */}
-          <Card className={cardStatusClass}>
-            <CardHeader title="Designer's Bin: Order Requirements" icon={FileBox} />
-            <CardBody>
-              <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">1. Product Specifications</h3>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Category</label>
-                  <div className="bg-bg-main border border-border p-2 rounded text-xs min-h-[36px] flex items-center shadow-sm">
-                    {order.category || 'N/A'}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1 col-span-1">
-                  <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Product Name</label>
-                  <div className="bg-bg-main border border-border p-2 rounded text-xs min-h-[36px] flex items-center shadow-sm">
-                    {order.productName || 'N/A'}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Product Code</label>
-                  <div className="bg-bg-main border border-border p-2 rounded text-xs min-h-[36px] flex items-center shadow-sm">
-                    {order.productCode || 'N/A'}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Sizes &amp; Quantities</label>
-                  <div className="bg-bg-main border border-border p-2 rounded text-xs min-h-[36px] flex items-center shadow-sm">
-                    {order.sizes ? order.sizes.map(s => s.size + ' (Qty: ' + s.quantity + ')').join(', ') : ('Size: ' + order.size)}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Color &amp; Sleeve</label>
-                  <div className="bg-bg-main border border-border p-2 rounded text-xs min-h-[36px] flex items-center shadow-sm">
-                    {order.color}{order.sleeve ? ' | ' + order.sleeve : ''}
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Total Quantity</label>
-                  <div className="bg-bg-main border border-border p-2 rounded text-xs font-bold text-primary min-h-[36px] flex items-center shadow-sm">
-                    {order.sizes ? order.sizes.reduce((acc, curr) => acc + (curr.quantity || 0), 0) : order.quantity} Items
-                  </div>
-                </div>
+          
+          <div className="flex items-center gap-6">
+            <div className="saas-tabs">
+              <div className={`saas-tab ${activeTab === 'job-info' ? 'active' : ''}`} onClick={() => setActiveTab('job-info')}>
+                <Layout size={16} /> Job Info
               </div>
-            </CardBody>
-          </Card>
-
-          {/* Card 2: Customer Requirements */}
-          <Card>
-            <CardBody>
-              <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">2. Customer Requirements</h3>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-muted uppercase tracking-wider">Written Notes</label>
-                <div className="bg-bg-main border border-border p-3 rounded text-xs min-h-[60px] shadow-sm whitespace-pre-wrap">
-                  {order.notes || 'No specific written requirements provided.'}
-                </div>
+              <div className={`saas-tab ${activeTab === 'files' ? 'active' : ''}`} onClick={() => setActiveTab('files')}>
+                <FileText size={16} /> Files
               </div>
-            </CardBody>
-          </Card>
-
-          {/* Card 3: Uploaded Assets */}
-          <Card>
-            <CardBody>
-              <h3 className="text-sm font-bold text-primary mb-3 border-b border-border pb-2">3. Uploaded Assets</h3>
-              <div className="flex flex-col gap-4">
-                {order.attachments && order.attachments.length > 0 ? (
-                  <div>
-                    <p className="text-[10px] text-muted mb-2 uppercase font-bold tracking-wider">Images &amp; Files</p>
-                    <div className="grid grid-cols-2 gap-3">
-                      {order.attachments.map((file, i) => (
-                        <div key={i} className="border border-border rounded-md overflow-hidden bg-white shadow-sm flex flex-col">
-                          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F9FAFB', padding: '4px' }}>
-                            {isImageUrl(file.url) ? (
-                              <img
-                                src={file.url}
-                                alt={file.name}
-                                style={{ width: '100%', height: 'auto', maxHeight: '180px', objectFit: 'contain' }}
-                              />
-                            ) : (
-                              <div style={{ padding: '20px 8px', fontSize: '11px', color: '#6B7280', textAlign: 'center' }}>
-                                {file.name}
-                              </div>
-                            )}
-                          </div>
-                          <div className="p-2 text-xs truncate bg-bg-card border-t border-border mt-auto" title={file.name}>{file.name}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted">No additional assets uploaded for this order.</p>
-                )}
-                <div className="flex justify-center pt-2">
-                  <Button className="bg-primary text-white hover:bg-primary-hover text-xs rounded-full px-4 py-1.5 shadow-sm">
-                    Download files
-                  </Button>
-                </div>
+              <div className={`saas-tab ${activeTab === 'notes' ? 'active' : ''}`} onClick={() => setActiveTab('notes')}>
+                <MessageSquare size={16} /> Notes
               </div>
-            </CardBody>
-          </Card>
-
-        </div>
-
-        {/* ── MIDDLE COLUMN: Design Proofs ── */}
-        <div className="col-span-1 flex flex-col gap-4">
-          <Card className={cardStatusClass + ' h-full flex flex-col'}>
-            <CardHeader title="Design Proofs" icon={ImagePlus} />
-            <CardBody className="flex flex-col flex-1 p-6 relative">
-              <p className="text-sm text-muted mb-6">No proofs uploaded yet.</p>
-              <div className="flex-1 flex items-center justify-center text-center">
-                <p className="text-sm font-medium text-muted">
-                  This order has been accepted by {order.assignedToName || 'another designer'}.
-                </p>
-              </div>
-              <div className="absolute right-6 bottom-24">
-                <label className="bg-primary text-white text-xs px-4 py-1.5 rounded-full shadow-sm cursor-pointer hover:bg-primary-hover flex items-center gap-1">
-                  Uploaded Art
-                  <input type="file" className="hidden" onChange={(e) => { if (e.target.files[0]) handleFileUpload(e.target.files[0]); }} />
-                </label>
-              </div>
-              <div className="mt-auto flex items-center justify-center gap-4 border-t border-border pt-6">
-                <button className="border border-border bg-white text-xs font-semibold px-5 py-1.5 rounded-full shadow-sm hover:shadow transition-shadow">jpg/png</button>
-                <button className="border border-border bg-white text-xs font-semibold px-5 py-1.5 rounded-full shadow-sm hover:shadow transition-shadow">pdf</button>
-                <button className="border border-border bg-white text-xs font-semibold px-5 py-1.5 rounded-full shadow-sm hover:shadow transition-shadow">corel/ai</button>
-              </div>
-            </CardBody>
-          </Card>
-        </div>
-
-        {/* ── RIGHT COLUMN: Communication & Comments (Telegram Style) ── */}
-        <div className="col-span-1 flex flex-col gap-3">
-          <Card className={cardStatusClass + ' flex flex-col'} style={{ height: '520px' }}>
-
-            {/* Chat Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-card)', borderRadius: '8px 8px 0 0', flexShrink: 0 }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #6366f1, #8B5CF6)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <MessageSquare size={16} color="#fff" />
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>Communication &amp; Comments</div>
-                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                  {(order.comments ? order.comments.length : 0)} message{(order.comments ? order.comments.length : 0) !== 1 ? 's' : ''}
-                </div>
+              <div className={`saas-tab ${activeTab === 'workflow' ? 'active' : ''}`} onClick={() => setActiveTab('workflow')}>
+                <GitCommit size={16} /> Workflow
               </div>
             </div>
-
-            {/* Chat Body */}
-            <div
-              ref={chatBodyRef}
-              style={{ flex: 1, overflowY: 'auto', padding: '12px 12px 8px', background: '#EEF2FF', display: 'flex', flexDirection: 'column', gap: '6px' }}
-            >
-              {(!order.comments || order.comments.length === 0) && (
-                <div style={{ textAlign: 'center', color: '#9CA3AF', fontSize: '12px', marginTop: '40px' }}>
-                  No messages yet. Start the conversation!
-                </div>
-              )}
-
-              {(order.comments || []).map((c, i) => {
-                const isMe = c.author === currentUser.name;
-                const isSystem = c.author === 'System';
-                const initials = getInitials(c.author);
-                const timeStr = new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                if (isSystem) {
-                  return (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'center', margin: '4px 0' }}>
-                      <span style={{ fontSize: '10px', color: '#6B7280', background: 'rgba(255,255,255,0.8)', borderRadius: '20px', padding: '3px 12px' }}>
-                        {c.text} &middot; {timeStr}
-                      </span>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div key={i} style={{ display: 'flex', flexDirection: isMe ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: '7px' }}>
-                    {!isMe && (
-                      <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#8B5CF6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '10px', fontWeight: 700, flexShrink: 0, marginBottom: '2px' }}>
-                        {initials}
-                      </div>
-                    )}
-                    <div style={{ maxWidth: '78%', display: 'flex', flexDirection: 'column', alignItems: isMe ? 'flex-end' : 'flex-start' }}>
-                      {!isMe && (
-                        <span style={{ fontSize: '10px', fontWeight: 700, color: '#8B5CF6', marginBottom: '2px', paddingLeft: '4px' }}>{c.author}</span>
-                      )}
-                      <div style={{
-                        background: isMe ? 'linear-gradient(135deg, #4F46E5, #6366f1)' : '#FFFFFF',
-                        color: isMe ? '#fff' : '#111827',
-                        borderRadius: isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
-                        padding: '8px 12px 6px',
-                        fontSize: '12px',
-                        lineHeight: '1.5',
-                        boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
-                        wordBreak: 'break-word',
-                      }}>
-                        <p style={{ margin: 0 }}>{c.text}</p>
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
-                          <span style={{ fontSize: '9px', opacity: isMe ? 0.75 : 0.5 }}>{timeStr}</span>
-                          {isMe && (
-                            <svg width="14" height="10" viewBox="0 0 14 10" fill="none" style={{ opacity: 0.8 }}>
-                              <path d="M1 5L5 9L13 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M5 5L9 9" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />
-                            </svg>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Input bar */}
-            <div style={{ borderTop: '1px solid var(--border)', padding: '10px 12px', background: '#fff', borderRadius: '0 0 8px 8px', flexShrink: 0 }}>
-              <form onSubmit={handleAddComment} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <input
-                  placeholder="Write a message..."
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  style={{ flex: 1, border: '1px solid #E5E7EB', borderRadius: '24px', padding: '9px 16px', fontSize: '13px', outline: 'none', background: '#F3F4F6', color: '#111827' }}
-                />
-                <button
-                  type="submit"
-                  style={{ width: '38px', height: '38px', borderRadius: '50%', background: 'linear-gradient(135deg, #4F46E5, #6366f1)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0, boxShadow: '0 2px 8px rgba(79,70,229,0.4)' }}
-                >
-                  <Send size={16} color="#fff" />
-                </button>
-              </form>
-            </div>
-
-          </Card>
-
-          {/* Send to QA or Designer depending on role */}
-          <div className="flex justify-end gap-3 mt-4">
-            {currentUser.role && currentUser.role.toUpperCase() === 'DESIGNER' && (
-              <Button
-                className="bg-success text-white hover:bg-success-bg font-semibold px-8 py-2.5 rounded shadow-sm"
-                onClick={() => {
-                  updateOrderStatus(id, 'QA Review');
-                  addComment(id, 'Order sent to QA by ' + currentUser.name + '.');
-                }}
-              >
-                Send to QA
-              </Button>
-            )}
             
-            {currentUser.role && currentUser.role.toUpperCase() === 'CSR' && (
-              <Button
-                className="bg-primary text-white hover:bg-primary-hover font-semibold px-8 py-2.5 rounded shadow-sm"
-                onClick={() => {
-                  updateOrderStatus(id, 'Assigned to Designer');
-                  addComment(id, 'Order sent back to Designer by ' + currentUser.name + ' for changes.');
-                }}
-              >
-                Send to Designer
-              </Button>
-            )}
+            <button className="p-2 border border-border rounded-md hover:bg-bg-main transition-colors text-text-main ml-4">
+              <MoreHorizontal size={20} />
+            </button>
           </div>
         </div>
-
       </div>
+
+      {/* MAIN CONTENT */}
+      <div className="saas-content">
+        <div className="max-w-7xl mx-auto">
+          
+          {activeTab === 'job-info' && (
+            <div className="flex flex-col lg:flex-row gap-6">
+              
+              {/* LEFT COLUMN (40%) */}
+              <div className="w-full lg:w-[40%] flex flex-col gap-6">
+                <div className="saas-card p-6 flex flex-col items-center">
+                  <div className="bg-slate-100 rounded-xl w-full aspect-square flex items-center justify-center mb-4 overflow-hidden group">
+                    {order.productImageUrl ? (
+                      <img src={order.productImageUrl} alt="Product" className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500" />
+                    ) : (
+                      <img src="/placeholder.png" alt="Placeholder" className="w-3/4 h-3/4 object-contain opacity-50 group-hover:scale-110 transition-transform duration-500" />
+                    )}
+                  </div>
+                  <div className="flex gap-3 w-full justify-center">
+                    <div className="w-16 h-16 border-2 border-primary rounded-md bg-slate-100 cursor-pointer overflow-hidden">
+                       {order.productImageUrl ? <img src={order.productImageUrl} className="w-full h-full object-contain" /> : <div className="w-full h-full bg-slate-200"></div>}
+                    </div>
+                    <div className="w-16 h-16 border border-border rounded-md bg-slate-100 cursor-pointer overflow-hidden opacity-70 hover:opacity-100 transition-opacity">
+                      <div className="w-full h-full bg-slate-300"></div>
+                    </div>
+                    <div className="w-16 h-16 border border-border rounded-md bg-slate-100 cursor-pointer overflow-hidden opacity-70 hover:opacity-100 transition-opacity">
+                      <div className="w-full h-full bg-slate-400"></div>
+                    </div>
+                    <div className="w-16 h-16 border border-border rounded-md bg-slate-100 cursor-pointer overflow-hidden opacity-70 hover:opacity-100 transition-opacity flex items-center justify-center bg-black">
+                      <span className="text-white text-[10px]">Fabric</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN (60%) */}
+              <div className="w-full lg:w-[60%] flex flex-col gap-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-900 mb-2">{order.productName || "Men's Mandarin Collar Set-in Half Sleeve With Zipper Jersey"}</h2>
+                </div>
+
+                {/* Imprint Specs */}
+                <div className="saas-card">
+                  <div className="saas-card-header text-primary">
+                    <Target size={18} /> Imprint Specifications
+                  </div>
+                  <table className="saas-table">
+                    <thead>
+                      <tr>
+                        <th>Base | Trim</th>
+                        <th>Location</th>
+                        <th>Method</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mockImprintSpecs.map((spec, i) => (
+                        <tr key={i}>
+                          <td className="flex items-center gap-2">
+                            <div className="w-4 h-4 rounded-full bg-black"></div>
+                            {spec.baseTrim}
+                          </td>
+                          <td>{spec.location}</td>
+                          <td>{spec.method}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Dimensions */}
+                <div className="saas-card">
+                  <div className="saas-card-header text-primary">
+                    <Layout size={18} /> Dimensions
+                  </div>
+                  <table className="saas-table">
+                    <thead>
+                      <tr>
+                        <th>Height</th>
+                        <th>Width</th>
+                        <th>Full Color</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mockDimensions.map((dim, i) => (
+                        <tr key={i}>
+                          <td>{dim.height}</td>
+                          <td>{dim.width}</td>
+                          <td>
+                            <label className="flex items-center gap-2 font-medium">
+                              <input type="checkbox" checked={dim.fullColor} readOnly className="w-4 h-4 text-primary rounded" />
+                              Full Color
+                            </label>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Employees */}
+                <div className="saas-card">
+                  <div className="saas-card-header text-slate-700">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Employees
+                  </div>
+                  <div className="saas-card-body flex flex-wrap gap-4">
+                    {mockEmployees.map((emp, i) => (
+                      <div key={i} className="flex items-center gap-3 p-3 border border-border rounded-lg bg-slate-50 min-w-[200px]">
+                        <div className="avatar" style={{ backgroundColor: emp.bg, color: emp.color }}>{emp.initials}</div>
+                        <div>
+                          <div className="font-bold text-slate-900 text-sm">{emp.role}</div>
+                          <div className="text-xs text-slate-500">{emp.title}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'files' && (
+            <div className="flex flex-col gap-6">
+               <div className="saas-card p-8 border-dashed border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-100 transition-colors">
+                 <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4">
+                    <UploadCloud size={32} />
+                 </div>
+                 <h3 className="text-lg font-bold text-slate-900">Upload Artwork Files</h3>
+                 <p className="text-slate-500 mt-2 mb-4 max-w-md">Drag and drop your AI, EPS, PDF, JPG, or PNG files here, or click to browse from your computer.</p>
+                 <div className="flex gap-3">
+                   <Button variant="outline" className="bg-white">Upload CDR</Button>
+                   <Button variant="outline" className="bg-white">Upload PDF</Button>
+                   <Button variant="outline" className="bg-white">Upload JPEG/PNG</Button>
+                 </div>
+               </div>
+
+               <div className="saas-card">
+                 <div className="saas-card-header">
+                   Customer Uploaded Files
+                 </div>
+                 <table className="saas-table">
+                   <thead>
+                     <tr>
+                       <th>File Name</th>
+                       <th>Uploaded By</th>
+                       <th>Date</th>
+                       <th>Size</th>
+                       <th>Action</th>
+                     </tr>
+                   </thead>
+                   <tbody>
+                     {order.attachments && order.attachments.length > 0 ? (
+                       order.attachments.map((file, i) => (
+                         <tr key={i}>
+                           <td className="font-medium text-slate-900 flex items-center gap-2"><FileText size={16} className="text-slate-400" /> {file.name}</td>
+                           <td>{order.customerName || 'Customer'}</td>
+                           <td>{new Date().toLocaleDateString()}</td>
+                           <td>2.4 MB</td>
+                           <td>
+                             <button className="text-primary hover:underline flex items-center gap-1 text-sm font-medium"><Download size={14} /> Download</button>
+                           </td>
+                         </tr>
+                       ))
+                     ) : (
+                       <tr><td colSpan="5" className="text-center py-8 text-slate-500">No customer files uploaded.</td></tr>
+                     )}
+                   </tbody>
+                 </table>
+               </div>
+            </div>
+          )}
+
+          {activeTab === 'notes' && (
+            <div className="saas-card h-[600px] flex flex-col">
+              <div className="saas-card-header">Activity &amp; Notes</div>
+              <div className="flex-1 p-6 overflow-y-auto bg-slate-50 flex flex-col gap-4">
+                {(order.comments || []).map((c, i) => (
+                  <div key={i} className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm max-w-[80%]">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-600">{c.author.substring(0,2).toUpperCase()}</div>
+                      <span className="font-bold text-sm text-slate-900">{c.author}</span>
+                      <span className="text-xs text-slate-500">{new Date(c.timestamp).toLocaleString()}</span>
+                    </div>
+                    <p className="text-sm text-slate-700">{c.text}</p>
+                  </div>
+                ))}
+                {(!order.comments || order.comments.length === 0) && (
+                  <div className="text-center text-slate-500 mt-10">No notes yet.</div>
+                )}
+              </div>
+              <div className="p-4 border-t border-slate-200 bg-white">
+                <div className="flex gap-3">
+                  <input type="text" placeholder="Add a note..." className="flex-1 border border-slate-300 rounded-lg px-4 py-2 text-sm outline-none focus:border-primary" />
+                  <Button className="bg-primary text-white">Post Note</Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'workflow' && (
+            <div className="saas-card">
+              <div className="saas-card-header">Order Movement History</div>
+              <table className="saas-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>User</th>
+                    <th>Date &amp; Time</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mockWorkflowHistory.map((item, i) => (
+                    <tr key={i}>
+                      <td>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className="font-medium text-slate-900">{item.user}</td>
+                      <td className="text-slate-500">{item.date}</td>
+                      <td className="text-slate-600">{item.remarks}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      {/* STICKY BOTTOM ACTION BAR */}
+      <div className="saas-action-bar">
+        <Button variant="ghost" className="text-slate-600 font-medium">Save Draft</Button>
+        <Button variant="outline" className="text-slate-700 border-slate-300 font-medium">Hold Job</Button>
+        <Button variant="outline" className="text-slate-700 border-slate-300 font-medium">Request Clarification</Button>
+        <Button variant="outline" className="text-primary border-primary bg-blue-50 font-medium">Upload Artwork</Button>
+        <Button className="bg-primary text-white px-8 font-semibold shadow-md hover:bg-primary-hover hover:shadow-lg transition-all" onClick={() => { updateOrderStatus(id, 'QA Review'); navigate('/orders'); }}>SEND TO QA</Button>
+      </div>
+
     </div>
   );
 };

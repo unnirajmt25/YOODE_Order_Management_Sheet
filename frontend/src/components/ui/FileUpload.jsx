@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { UploadCloud } from 'lucide-react';
 import { clsx } from 'clsx';
+import './FileUpload.css';
 
 export const FileUpload = ({ className, onFileSelect, accept, hint = "JPG, PNG, PDF (Max 10MB)", ...props }) => {
   const fileInputRef = useRef(null);
