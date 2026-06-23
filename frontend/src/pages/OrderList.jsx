@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { ListTodo, Search, Eye, Check, MapPin, CheckCircle2, Clock, Trash2 } from 'lucide-react';
+import { ListTodo, Eye, MapPin, CheckCircle2, Clock, Trash2 } from 'lucide-react';
 
 export const OrderList = () => {
   const { orders, currentUser, pullNextJob, holdOrder } = useAppContext();
@@ -92,12 +92,14 @@ export const OrderList = () => {
 
   if (currentUser.role?.toUpperCase() === 'DESIGNER') {
     if (activeTab === 'Today New Job') {
-      filteredOrders = filteredOrders.filter(o => String(o.assignedTo) === String(currentUser.formattedId) && o.status === 'Assigned to Designer');
-    } else if (activeTab === 'Assign Jobs') {
-      filteredOrders = filteredOrders.filter(o => String(o.assignedTo) === String(currentUser.formattedId) && o.status === 'Revision Required');
+      filteredOrders = filteredOrders.filter(o => String(o.assignedTo) === String(currentUser.formattedId) && ['Assigned to Designer', 'Change'].includes(o.status));
     } else if (activeTab === 'Hold Jobs') {
       filteredOrders = filteredOrders.filter(o => String(o.assignedTo) === String(currentUser.formattedId) && o.status === 'On Hold');
     }
+  }
+
+  if (currentUser.role?.toUpperCase() === 'QA') {
+    filteredOrders = filteredOrders.filter(o => o.status === 'QA Review');
   }
 
   // Sort strictly by Order ID ascending (extracting numbers if possible) to meet the requirement:
@@ -272,17 +274,11 @@ export const OrderList = () => {
           title={
             currentUser.role?.toUpperCase() === 'DESIGNER' ? (
               <div className="flex gap-4 items-center">
-                <button 
+                <button
                   onClick={() => setActiveTab('Today New Job')}
                   className={`text-sm font-semibold transition-colors pb-1 border-b-2 ${activeTab === 'Today New Job' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text-main'}`}
                 >
                   Today New Job
-                </button>
-                <button 
-                  onClick={() => setActiveTab('Assign Jobs')}
-                  className={`text-sm font-semibold transition-colors pb-1 border-b-2 ${activeTab === 'Assign Jobs' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text-main'}`}
-                >
-                  Assign Jobs
                 </button>
               </div>
             ) : "Order Management"

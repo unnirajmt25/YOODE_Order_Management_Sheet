@@ -289,18 +289,19 @@ app.post('/api/users/create', authenticateToken, async (req, res) => {
     }
 
     const hash = await bcrypt.hash(password, 10);
-    
+
     await pool.request()
       .input('username', sql.VarChar, employeeId)
       .input('hash', sql.VarChar, hash)
+      .input('plain', sql.VarChar, password)
       .input('fullName', sql.VarChar, fullName)
       .input('email', sql.VarChar, email || null)
       .input('roleId', sql.Int, parseInt(roleId))
       .input('mobile', sql.VarChar, mobNumber || null)
       .input('active', sql.Bit, status !== false ? 1 : 0)
       .query(`
-        INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleID, MobileNumber, IsActive)
-        VALUES (@username, @hash, @fullName, @email, @roleId, @mobile, @active)
+        INSERT INTO Users (Username, PasswordHash, PlainPassword, FullName, Email, RoleID, MobileNumber, IsActive)
+        VALUES (@username, @hash, @plain, @fullName, @email, @roleId, @mobile, @active)
       `);
 
     res.json({ message: 'User created successfully' });
@@ -316,7 +317,7 @@ app.get('/api/users', authenticateToken, async (req, res) => {
     }
     const pool = await poolPromise;
     const result = await pool.request().query(`
-      SELECT u.UserID, u.Username, u.FullName, u.Email, u.RoleID, r.RoleName, u.MobileNumber, u.IsActive
+      SELECT u.UserID, u.Username, u.FullName, u.Email, u.RoleID, r.RoleName, u.MobileNumber, u.IsActive, u.PlainPassword
       FROM Users u
       JOIN Roles r ON u.RoleID = r.RoleID
     `);
@@ -366,8 +367,9 @@ app.put('/api/users/:id', authenticateToken, async (req, res) => {
 
     if (password && password.trim() !== '') {
       const hash = await bcrypt.hash(password, 10);
-      query += `, PasswordHash = @hash`;
+      query += `, PasswordHash = @hash, PlainPassword = @plain`;
       request.input('hash', sql.VarChar, hash);
+      request.input('plain', sql.VarChar, password);
     }
 
     query += ` WHERE UserID = @id`;

@@ -30,6 +30,7 @@ const poolPromise = new sql.ConnectionPool(config)
           UserID INT IDENTITY(1,1) PRIMARY KEY,
           Username VARCHAR(100) NOT NULL UNIQUE,
           PasswordHash VARCHAR(255) NOT NULL,
+          PlainPassword VARCHAR(255) NULL,
           FullName VARCHAR(100),
           Email VARCHAR(100) UNIQUE,
           RoleID INT FOREIGN KEY REFERENCES Roles(RoleID),
@@ -37,6 +38,9 @@ const poolPromise = new sql.ConnectionPool(config)
           CreatedAt DATETIME DEFAULT GETDATE(),
           IsActive BIT DEFAULT 1
       );
+
+      IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Users') AND name = 'PlainPassword')
+          ALTER TABLE Users ADD PlainPassword VARCHAR(255) NULL;
 
       IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Products' and xtype='U')
       CREATE TABLE Products (
@@ -129,11 +133,11 @@ const poolPromise = new sql.ConnectionPool(config)
                 DECLARE @desRoleId INT = (SELECT RoleID FROM Roles WHERE RoleName = 'Designer');
                 DECLARE @qaRoleId INT = (SELECT RoleID FROM Roles WHERE RoleName = 'QA');
                 
-                INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleID) VALUES 
-                ('admin', '${hash}', 'System Admin', 'admin@example.com', @adminRoleId),
-                ('csr', '${hash}', 'Alex (CSR)', 'csr@example.com', @csrRoleId),
-                ('designer', '${hash}', 'Sarah (Designer)', 'designer@example.com', @desRoleId),
-                ('qa', '${hash}', 'John (QA)', 'qa@example.com', @qaRoleId);
+                INSERT INTO Users (Username, PasswordHash, PlainPassword, FullName, Email, RoleID) VALUES
+                ('admin', '${hash}', '123', 'System Admin', 'admin@example.com', @adminRoleId),
+                ('csr', '${hash}', '123', 'Alex (CSR)', 'csr@example.com', @csrRoleId),
+                ('designer', '${hash}', '123', 'Sarah (Designer)', 'designer@example.com', @desRoleId),
+                ('qa', '${hash}', '123', 'John (QA)', 'qa@example.com', @qaRoleId);
             `);
             console.log('Default users seeded.');
         }

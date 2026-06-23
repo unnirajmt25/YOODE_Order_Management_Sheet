@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
-import { FileClock, CheckCircle, Clock } from 'lucide-react';
+import { FileClock, CheckCircle, Clock, XCircle, LayoutList } from 'lucide-react';
 import './Dashboard.css';
 
 export const Dashboard = () => {
@@ -37,15 +37,20 @@ export const Dashboard = () => {
   }, [observerTarget]);
 
   const isDesigner = currentUser.role?.toUpperCase() === 'DESIGNER';
-  
+  const isQA = currentUser.role?.toUpperCase() === 'QA';
+
   // If the user is a designer, only show their own assigned jobs across the dashboard
-  const dashboardOrders = isDesigner 
-    ? orders.filter(o => String(o.assignedTo) === String(currentUser.formattedId)) 
+  const dashboardOrders = isDesigner
+    ? orders.filter(o => String(o.assignedTo) === String(currentUser.formattedId))
     : orders;
 
   const pendingCount = dashboardOrders.filter(o => ['Assigned to Designer', 'Revision Required'].includes(o.status)).length;
   const reviewCount = dashboardOrders.filter(o => o.status === 'QA Review').length;
   const approvedCount = dashboardOrders.filter(o => ['Approved', 'Proof Sent to Customer'].includes(o.status)).length;
+
+  // QA-specific counts
+  const qaTotalCount = dashboardOrders.length;
+  const qaRejectCount = dashboardOrders.filter(o => o.status === 'Rejected').length;
 
   const filteredOrders = dashboardOrders.filter(o => {
     if (!filterDate) return true;
@@ -68,43 +73,95 @@ export const Dashboard = () => {
         <p className="text-muted">Here is an overview of your recent activity.</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-6 mb-6">
-        <Card className="border-l-4 border-l-warning bg-warning-bg">
-          <CardBody className="flex items-center gap-4">
-            <div className="p-3 bg-white text-warning rounded-full shadow-sm">
-              <Clock size={24} />
-            </div>
-            <div>
-              <p className="text-muted text-sm font-medium">In Design</p>
-              <h3 className="text-2xl font-bold">{pendingCount}</h3>
-            </div>
-          </CardBody>
-        </Card>
+      {isQA ? (
+        <div className="grid grid-cols-4 gap-6 mb-6">
+          <Card style={{ borderLeft: '4px solid #94A3B8', backgroundColor: '#F8FAFC' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white rounded-full shadow-sm" style={{ color: '#94A3B8' }}>
+                <LayoutList size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">Total</p>
+                <h3 className="text-2xl font-bold">{qaTotalCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
 
-        <Card className="border-l-4 border-l-primary bg-primary-light">
-          <CardBody className="flex items-center gap-4">
-            <div className="p-3 bg-white text-primary rounded-full shadow-sm">
-              <FileClock size={24} />
-            </div>
-            <div>
-              <p className="text-muted text-sm font-medium">QA Review</p>
-              <h3 className="text-2xl font-bold">{reviewCount}</h3>
-            </div>
-          </CardBody>
-        </Card>
+          <Card style={{ borderLeft: '4px solid var(--primary)', backgroundColor: 'var(--primary-light)' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white text-primary rounded-full shadow-sm">
+                <FileClock size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">QA Review</p>
+                <h3 className="text-2xl font-bold">{reviewCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
 
-        <Card className="border-l-4 border-l-success bg-success-bg">
-          <CardBody className="flex items-center gap-4">
-            <div className="p-3 bg-white text-success rounded-full shadow-sm">
-              <CheckCircle size={24} />
-            </div>
-            <div>
-              <p className="text-muted text-sm font-medium">Approved / Sent</p>
-              <h3 className="text-2xl font-bold">{approvedCount}</h3>
-            </div>
-          </CardBody>
-        </Card>
-      </div>
+          <Card style={{ borderLeft: '4px solid var(--success)', backgroundColor: 'var(--success-bg)' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white text-success rounded-full shadow-sm">
+                <CheckCircle size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">Approved</p>
+                <h3 className="text-2xl font-bold">{approvedCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card style={{ borderLeft: '4px solid var(--danger)', backgroundColor: 'var(--danger-bg)' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white text-danger rounded-full shadow-sm">
+                <XCircle size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">Reject</p>
+                <h3 className="text-2xl font-bold">{qaRejectCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <Card style={{ borderLeft: '4px solid var(--warning)', backgroundColor: 'var(--warning-bg)' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white text-warning rounded-full shadow-sm">
+                <Clock size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">In Design</p>
+                <h3 className="text-2xl font-bold">{pendingCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card style={{ borderLeft: '4px solid var(--primary)', backgroundColor: 'var(--primary-light)' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white text-primary rounded-full shadow-sm">
+                <FileClock size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">QA Review</p>
+                <h3 className="text-2xl font-bold">{reviewCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card style={{ borderLeft: '4px solid var(--success)', backgroundColor: 'var(--success-bg)' }}>
+            <CardBody className="flex items-center gap-4">
+              <div className="p-3 bg-white text-success rounded-full shadow-sm">
+                <CheckCircle size={24} />
+              </div>
+              <div>
+                <p className="text-muted text-sm font-medium">Approved / Sent</p>
+                <h3 className="text-2xl font-bold">{approvedCount}</h3>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+      )}
 
       <Card>
         <CardHeader 

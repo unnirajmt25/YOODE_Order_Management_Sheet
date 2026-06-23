@@ -3,7 +3,7 @@ import { Card, CardHeader, CardBody } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Select } from '../components/ui/Select';
 import { Button } from '../components/ui/Button';
-import { UserPlus, Edit2, X } from 'lucide-react';
+import { UserPlus, Edit2, X, Eye, EyeOff } from 'lucide-react';
 
 export const CreateEmployee = () => {
   const [formData, setFormData] = useState({
@@ -22,6 +22,7 @@ export const CreateEmployee = () => {
   const [error, setError] = useState('');
 
   const [users, setUsers] = useState([]);
+  const [visiblePasswords, setVisiblePasswords] = useState({});
   const [editingUser, setEditingUser] = useState(null);
   const [editFormData, setEditFormData] = useState({});
   const [editLoading, setEditLoading] = useState(false);
@@ -222,7 +223,7 @@ export const CreateEmployee = () => {
               />
             </div>
 
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2 mt-4">
               <input
                 type="checkbox"
                 id="status"
@@ -236,7 +237,7 @@ export const CreateEmployee = () => {
               </label>
             </div>
 
-            <div className="flex justify-end mt-4">
+            <div className="flex justify-end" style={{ paddingRight: '4px', paddingBottom: '4px', marginTop: '20px' }}>
               <Button type="submit" variant="primary" disabled={loading}>
                 {loading ? 'Creating...' : 'Create Employee'}
               </Button>
@@ -257,6 +258,7 @@ export const CreateEmployee = () => {
                     <th>Full Name</th>
                     <th>Role</th>
                     <th>Email</th>
+                    <th>Login Password</th>
                     <th>Status</th>
                     <th>Action</th>
                   </tr>
@@ -268,6 +270,20 @@ export const CreateEmployee = () => {
                       <td>{user.FullName}</td>
                       <td>{user.RoleName}</td>
                       <td>{user.Email}</td>
+                      <td>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-sm">
+                            {visiblePasswords[user.UserID] ? (user.PlainPassword || '—') : '••••••••'}
+                          </span>
+                          <button
+                            onClick={() => setVisiblePasswords(prev => ({ ...prev, [user.UserID]: !prev[user.UserID] }))}
+                            className="text-muted hover:text-primary transition-colors"
+                            title={visiblePasswords[user.UserID] ? 'Hide' : 'Show'}
+                          >
+                            {visiblePasswords[user.UserID] ? <EyeOff size={14} /> : <Eye size={14} />}
+                          </button>
+                        </div>
+                      </td>
                       <td>
                         <span className={`px-2 py-1 rounded text-xs font-medium ${user.IsActive ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger'}`}>
                           {user.IsActive ? 'Active' : 'Inactive'}
@@ -286,7 +302,7 @@ export const CreateEmployee = () => {
                   ))}
                   {users.length === 0 && (
                     <tr>
-                      <td colSpan="6" className="py-4 text-center text-text-muted">No employees found.</td>
+                      <td colSpan="7" className="py-4 text-center text-text-muted">No employees found.</td>
                     </tr>
                   )}
                 </tbody>

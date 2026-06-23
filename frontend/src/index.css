@@ -346,5 +346,10 @@ h6 {
   gap: 0.5rem;
 }
 
+.card-title {
+  margin: 0;
+  line-height: 1.2;
+}
+
 /* Remove blocks */
 
